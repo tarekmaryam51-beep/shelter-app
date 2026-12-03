@@ -1,0 +1,121 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/routes/app_routes.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/utils/validators.dart';
+import '../../providers/auth_provider.dart';
+import '../../providers/navigation_provider.dart';
+import '../../widgets/app_feedback.dart';
+import '../../widgets/app_text_field.dart';
+import '../../widgets/leaf_background.dart';
+import '../../widgets/paw_logo.dart';
+import '../../widgets/primary_button.dart';
+
+class SignUpScreen extends StatefulWidget {
+  const SignUpScreen({super.key});
+
+  @override
+  State<SignUpScreen> createState() => _SignUpScreenState();
+}
+
+class _SignUpScreenState extends State<SignUpScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _nameController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  final _confirmController = TextEditingController();
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
+    _confirmController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _signUp() async {
+    if (!_formKey.currentState!.validate()) return;
+    await context.read<AuthProvider>().signUp(
+          _nameController.text.trim(),
+          _emailController.text.trim(),
+          _passwordController.text,
+        );
+    if (!mounted) return;
+    AppFeedback.snack(context, 'Account created. Welcome to Shelter!');
+    context.read<NavigationProvider>().goTo(NavigationProvider.home);
+    Navigator.pushNamedAndRemoveUntil(context, AppRoutes.main, (_) => false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isLoading = context.watch<AuthProvider>().isLoading;
+
+    return Scaffold(
+      appBar: AppBar(),
+      body: LeafBackground(
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: AppSpacing.lg),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  children: [
+                    const PawLogo(size: 56),
+                    const SizedBox(height: AppSpacing.sm),
+                    Text('Create Account', style: theme.textTheme.headlineMedium),
+                    const SizedBox(height: AppSpacing.xl),
+                    AppTextField(
+                      hint: 'Full Name',
+                      prefixIcon: Icons.person_outline,
+                      controller: _nameController,
+                      validator: (v) => Validators.minLength(v, 3, field: 'Name'),
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    AppTextField(
+                      hint: 'Email',
+                      prefixIcon: Icons.mail_outline,
+                      controller: _emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      validator: Validators.email,
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    AppTextField(
+                      hint: 'Password',
+                      prefixIcon: Icons.lock_outline,
+                      controller: _passwordController,
+                      isPassword: true,
+                      validator: Validators.password,
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    AppTextField(
+                      hint: 'Confirm Password',
+                      prefixIcon: Icons.lock_outline,
+                      controller: _confirmController,
+                      isPassword: true,
+                      textInputAction: TextInputAction.done,
+                      validator: (v) => v != _passwordController.text ? 'Passwords do not match' : null,
+                    ),
+                    const SizedBox(height: AppSpacing.xl),
+                    PrimaryButton(label: 'Sign Up', isLoading: isLoading, onPressed: _signUp),
+                    const SizedBox(height: AppSpacing.sm),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text('Already have an account?', style: theme.textTheme.bodyMedium),
+                        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Login')),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

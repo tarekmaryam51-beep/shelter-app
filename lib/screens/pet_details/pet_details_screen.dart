@@ -1,0 +1,161 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/routes/app_routes.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../data/models/pet.dart';
+import '../../providers/pets_provider.dart';
+import '../../widgets/primary_button.dart';
+
+/// What the Animal Details route needs: the pet and the Hero tag of its photo.
+class PetDetailsArgs {
+  const PetDetailsArgs({required this.pet, required this.heroTag});
+
+  final Pet pet;
+  final String heroTag;
+}
+
+class PetDetailsScreen extends StatelessWidget {
+  const PetDetailsScreen({super.key, required this.args});
+
+  final PetDetailsArgs args;
+
+  @override
+  Widget build(BuildContext context) {
+    final pet = args.pet;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isFavorite = context.select<PetsProvider, bool>((p) => p.isFavorite(pet));
+
+    return Scaffold(
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar(
+            expandedHeight: 320,
+            pinned: true,
+            backgroundColor: colors.surface,
+            leading: const _CircleButton(child: BackButton()),
+            actions: [
+              _CircleButton(
+                child: IconButton(
+                  icon: Icon(isFavorite ? Icons.favorite : Icons.favorite_border, color: colors.error),
+                  onPressed: () => context.read<PetsProvider>().toggleFavorite(pet),
+                ),
+              ),
+            ],
+            flexibleSpace: FlexibleSpaceBar(
+              background: Hero(
+                tag: args.heroTag,
+                child: Image.asset(pet.imagePath, fit: BoxFit.cover),
+              ),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            sliver: SliverList.list(
+              children: [
+                Row(
+                  children: [
+                    Expanded(child: Text(pet.name, style: theme.textTheme.headlineMedium)),
+                    Icon(Icons.pets, size: 40, color: colors.tertiary),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: [
+                    _InfoChip(icon: Icons.cake_outlined, label: pet.ageLabel),
+                    _InfoChip(icon: pet.gender == PetGender.male ? Icons.male : Icons.female, label: pet.genderLabel),
+                    _InfoChip(icon: Icons.health_and_safety_outlined, label: pet.health),
+                    _InfoChip(icon: Icons.location_on_outlined, label: pet.location),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                Text('About ${pet.name}', style: theme.textTheme.titleMedium),
+                const SizedBox(height: AppSpacing.sm),
+                Text(pet.description, style: theme.textTheme.bodyLarge),
+                const SizedBox(height: AppSpacing.xl),
+                Container(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  decoration: BoxDecoration(
+                    color: colors.primary,
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.home, size: 40, color: colors.onPrimary),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Shelter Information',
+                                style: theme.textTheme.bodySmall?.copyWith(color: colors.onPrimary)),
+                            Text(pet.shelterName,
+                                style: theme.textTheme.titleMedium?.copyWith(color: colors.onPrimary)),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                PrimaryButton(
+                  label: 'Apply for Adoption',
+                  onPressed: () => Navigator.pushNamed(context, AppRoutes.adoptionForm, arguments: pet),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _InfoChip extends StatelessWidget {
+  const _InfoChip({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.primaryContainer,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 18, color: theme.colorScheme.primary),
+          const SizedBox(width: AppSpacing.xs),
+          Text(label, style: theme.textTheme.labelMedium),
+        ],
+      ),
+    );
+  }
+}
+
+/// White circle behind the back / favourite buttons so they show on photos.
+class _CircleButton extends StatelessWidget {
+  const _CircleButton({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(AppSpacing.xs),
+      child: DecoratedBox(
+        decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface.withAlpha(220), shape: BoxShape.circle),
+        child: child,
+      ),
+    );
+  }
+}
