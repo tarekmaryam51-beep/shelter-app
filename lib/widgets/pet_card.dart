@@ -10,6 +10,9 @@ import '../providers/pets_provider.dart';
 class PetCard extends StatelessWidget {
   const PetCard({super.key, required this.pet, required this.onTap, this.heroPrefix = 'pet'});
 
+  /// Width / height of every pet card in the app.
+  static const double aspectRatio = 0.72;
+
   final Pet pet;
   final VoidCallback onTap;
   final String heroPrefix;
@@ -42,26 +45,16 @@ class PetCard extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          pet.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleMedium?.copyWith(color: colors.tertiary),
-                        ),
-                        Text(
-                          '${pet.ageLabel} • ${pet.location}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall,
-                        ),
-                      ],
+                    child: Text(
+                      pet.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium?.copyWith(color: colors.tertiary),
                     ),
                   ),
                   IconButton(
                     visualDensity: VisualDensity.compact,
+                    padding: EdgeInsets.zero,
                     tooltip: isFavorite ? 'Remove from favourites' : 'Add to favourites',
                     onPressed: () => context.read<PetsProvider>().toggleFavorite(pet),
                     icon: AnimatedSwitcher(
@@ -75,6 +68,12 @@ class PetCard extends StatelessWidget {
                     ),
                   ),
                 ],
+              ),
+              Text(
+                '${pet.ageLabel} • ${pet.location}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall,
               ),
             ],
           ),

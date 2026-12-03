@@ -54,12 +54,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
     final isLoading = context.watch<AuthProvider>().isLoading;
 
     return Scaffold(
-      appBar: AppBar(),
+      extendBodyBehindAppBar: true, // the leaves start at the top, like on Login
+      appBar: AppBar(backgroundColor: Colors.transparent),
       body: LeafBackground(
+        mirrored: true,
         child: SafeArea(
           child: Center(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: AppSpacing.lg),
+              padding: const EdgeInsets.all(AppSpacing.lg),
               child: Form(
                 key: _formKey,
                 child: Column(

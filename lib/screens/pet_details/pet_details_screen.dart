@@ -5,6 +5,7 @@ import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../data/models/pet.dart';
 import '../../providers/pets_provider.dart';
+import '../../widgets/pill_row.dart';
 import '../../widgets/primary_button.dart';
 
 /// What the Animal Details route needs: the pet and the Hero tag of its photo.
@@ -34,7 +35,12 @@ class PetDetailsScreen extends StatelessWidget {
             expandedHeight: 320,
             pinned: true,
             backgroundColor: colors.surface,
-            leading: const _CircleButton(child: BackButton()),
+            leadingWidth: 48 + AppSpacing.lg,
+            leading: const Padding(
+              padding: EdgeInsets.only(left: AppSpacing.lg),
+              child: _CircleButton(child: BackButton()),
+            ),
+            actionsPadding: const EdgeInsets.only(right: AppSpacing.lg),
             actions: [
               _CircleButton(
                 child: IconButton(
@@ -61,9 +67,7 @@ class PetDetailsScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.sm,
+                PillRow(
                   children: [
                     _InfoChip(icon: Icons.cake_outlined, label: pet.ageLabel),
                     _InfoChip(icon: pet.gender == PetGender.male ? Icons.male : Icons.female, label: pet.genderLabel),
@@ -125,17 +129,16 @@ class _InfoChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.md),
       decoration: BoxDecoration(
         color: theme.colorScheme.primaryContainer,
         borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+      child: Column(
         children: [
-          Icon(icon, size: 18, color: theme.colorScheme.primary),
-          const SizedBox(width: AppSpacing.xs),
-          Text(label, style: theme.textTheme.labelMedium),
+          Icon(icon, size: 24, color: theme.colorScheme.primary),
+          const SizedBox(height: AppSpacing.xs),
+          FittedBox(fit: BoxFit.scaleDown, child: Text(label, style: theme.textTheme.labelMedium)),
         ],
       ),
     );
@@ -151,7 +154,7 @@ class _CircleButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(AppSpacing.xs),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
       child: DecoratedBox(
         decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface.withAlpha(220), shape: BoxShape.circle),
         child: child,

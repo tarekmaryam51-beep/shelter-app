@@ -44,9 +44,9 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
               position: _slide,
               child: LayoutBuilder(
                 builder: (context, constraints) => SingleChildScrollView(
-                  padding: const EdgeInsets.all(AppSpacing.xl),
+                  padding: const EdgeInsets.all(AppSpacing.lg),
                   child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: constraints.maxHeight - AppSpacing.xl * 2),
+                    constraints: BoxConstraints(minHeight: constraints.maxHeight - AppSpacing.lg * 2),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -69,13 +69,10 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                           padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
                           child: Image.asset(AppAssets.splashPets, height: 260),
                         ),
-                        ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 260),
-                          child: PrimaryButton(
-                            label: 'Get Started',
-                            icon: Icons.arrow_forward,
-                            onPressed: () => Navigator.pushReplacementNamed(context, AppRoutes.login),
-                          ),
+                        PrimaryButton(
+                          label: 'Get Started',
+                          icon: Icons.arrow_forward,
+                          onPressed: () => Navigator.pushReplacementNamed(context, AppRoutes.login),
                         ),
                       ],
                     ),

@@ -30,7 +30,7 @@ class MainShell extends StatelessWidget {
           onDestinationSelected: nav.goTo,
           destinations: const [
             NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
-            NavigationDestination(icon: Icon(Icons.search), selectedIcon: Icon(Icons.manage_search), label: 'Explore'),
+            NavigationDestination(icon: Icon(Icons.search), label: 'Explore'),
             NavigationDestination(
               icon: Icon(Icons.assignment_outlined),
               selectedIcon: Icon(Icons.assignment),

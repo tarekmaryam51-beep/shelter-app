@@ -57,7 +57,15 @@ To connect a real API later, write an `ApiShelterRepository` that implements the
 
 ## Screenshots
 
-See the `screenshots/` folder.
+| | | |
+|:-:|:-:|:-:|
+| <img src="screenshots/01_splash.png" width="230" alt="Splash"><br>Splash | <img src="screenshots/02_login.png" width="230" alt="Login"><br>Login | <img src="screenshots/03_signup.png" width="230" alt="Sign Up"><br>Sign Up |
+| <img src="screenshots/04_home.png" width="230" alt="Home"><br>Home | <img src="screenshots/05_explore.png" width="230" alt="Explore"><br>Explore | <img src="screenshots/06_details.png" width="230" alt="Animal Details"><br>Animal Details |
+| <img src="screenshots/07_adoption.png" width="230" alt="Adoption Application"><br>Adoption Application | <img src="screenshots/08_report.png" width="230" alt="Report a Stray"><br>Report a Stray | <img src="screenshots/09_confirmation.png" width="230" alt="Confirmation"><br>Confirmation |
+| <img src="screenshots/10_requests.png" width="230" alt="My Requests"><br>My Requests | <img src="screenshots/11_volunteer.png" width="230" alt="Volunteer"><br>Volunteer | <img src="screenshots/11b_volunteer_form.png" width="230" alt="Volunteer Form"><br>Volunteer Form |
+| <img src="screenshots/12_profile.png" width="230" alt="Profile"><br>Profile | <img src="screenshots/13_edit_profile.png" width="230" alt="Edit Profile"><br>Edit Profile | <img src="screenshots/13b_settings_dark.png" width="230" alt="Settings (Dark Mode)"><br>Settings (Dark Mode) |
+| <img src="screenshots/15_home_dark.png" width="230" alt="Home (Dark Mode)"><br>Home (Dark Mode) | <img src="screenshots/18_admin.png" width="230" alt="Admin Dashboard"><br>Admin Dashboard | <img src="screenshots/19_add_animal.png" width="230" alt="Add New Animal"><br>Add New Animal |
+| <img src="screenshots/20_manage_animals.png" width="230" alt="Manage Animals"><br>Manage Animals | <img src="screenshots/21_manage_requests.png" width="230" alt="Manage Requests"><br>Manage Requests | <img src="screenshots/22_manage_reports.png" width="230" alt="Manage Reports"><br>Manage Reports |
 
 ## Team
 

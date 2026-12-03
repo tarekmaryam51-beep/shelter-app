@@ -6,6 +6,7 @@ import '../../data/models/shelter_request.dart';
 import '../../providers/requests_provider.dart';
 import '../../widgets/app_feedback.dart';
 import '../../widgets/pill_chip.dart';
+import '../../widgets/pill_row.dart';
 import '../../widgets/request_card.dart';
 import '../../widgets/state_views.dart';
 
@@ -27,10 +28,7 @@ class MyRequestsScreen extends StatelessWidget {
           children: [
             Text('My Requests', textAlign: TextAlign.center, style: theme.textTheme.titleLarge),
             const SizedBox(height: AppSpacing.lg),
-            Wrap(
-              alignment: WrapAlignment.center,
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
+            PillRow(
               children: [
                 for (final type in RequestType.values)
                   PillChip(

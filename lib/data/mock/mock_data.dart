@@ -120,10 +120,10 @@ abstract final class MockData {
     ShelterRequest(
       id: 'r1',
       type: RequestType.adoption,
-      title: 'Adoption Request',
+      title: 'Max – Adoption',
       date: DateTime(2025, 4, 20),
       status: RequestStatus.pending,
-      imagePath: AppAssets.puppy,
+      imagePath: AppAssets.max,
     ),
     ShelterRequest(
       id: 'r2',

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/theme/app_spacing.dart';
 
 /// Rounded filter / tab pill ("All", "Dogs", "Adoption"…).
-/// Animates its colours when selected.
+/// Animates its colours when selected. Put it in a [PillRow] for equal widths.
 class PillChip extends StatelessWidget {
   const PillChip({
     super.key,
@@ -29,7 +29,7 @@ class PillChip extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 220),
         curve: Curves.easeOut,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
         decoration: BoxDecoration(
           color: selected ? colors.primary : colors.primaryContainer,
           borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
@@ -37,8 +37,16 @@ class PillChip extends StatelessWidget {
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(label, style: theme.textTheme.labelMedium?.copyWith(color: foreground)),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelMedium?.copyWith(color: foreground),
+              ),
+            ),
             if (icon != null) ...[
               const SizedBox(width: AppSpacing.xs),
               Icon(icon, size: 16, color: foreground),

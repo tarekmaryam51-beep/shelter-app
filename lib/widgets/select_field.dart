@@ -62,9 +62,10 @@ class SelectField extends FormField<String> {
                     decoration: InputDecoration(
                       hintText: hint,
                       hintMaxLines: 1,
-                      contentPadding: const EdgeInsets.only(left: AppSpacing.md, top: 14, bottom: 14),
+                      contentPadding: const EdgeInsets.only(left: AppSpacing.lg, top: 14, bottom: 14),
                       errorText: hasError ? state.errorText : null,
                       suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded),
+                      suffixIconConstraints: const BoxConstraints(minWidth: 40, minHeight: 48),
                     ),
                     child: state.value == null ? null : Text(state.value!, style: theme.textTheme.bodyMedium),
                   ),

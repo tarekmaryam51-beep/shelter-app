@@ -71,7 +71,7 @@ class _AdoptionFormScreenState extends State<AdoptionFormScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(),
+      appBar: AppBar(title: const PawLogo(size: 48)),
       body: SafeArea(
         child: Form(
           key: _formKey,
@@ -81,11 +81,9 @@ class _AdoptionFormScreenState extends State<AdoptionFormScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const PawLogo(size: 56),
-                const SizedBox(height: AppSpacing.sm),
                 Text('Adoption Application', textAlign: TextAlign.center, style: theme.textTheme.titleLarge),
                 Text('for ${widget.pet.name}', textAlign: TextAlign.center, style: theme.textTheme.bodySmall),
-                const SizedBox(height: AppSpacing.xl),
+                const SizedBox(height: AppSpacing.lg),
                 AppTextField(
                   label: 'Full Name',
                   hint: 'Enter your name',

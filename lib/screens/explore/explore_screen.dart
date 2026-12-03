@@ -7,6 +7,7 @@ import '../../data/models/pet.dart';
 import '../../providers/pets_provider.dart';
 import '../../widgets/pet_card.dart';
 import '../../widgets/pill_chip.dart';
+import '../../widgets/pill_row.dart';
 import '../../widgets/search_field.dart';
 import '../../widgets/state_views.dart';
 import '../pet_details/pet_details_screen.dart';
@@ -96,34 +97,37 @@ class _Filters extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
+    final types = [
+      PillChip(label: 'All', selected: provider.type == null, onTap: () => provider.filterByType(null)),
+      PillChip(
+        label: 'Dogs',
+        selected: provider.type == PetType.dog,
+        onTap: () => provider.filterByType(PetType.dog),
+      ),
+      PillChip(
+        label: 'Cats',
+        selected: provider.type == PetType.cat,
+        onTap: () => provider.filterByType(PetType.cat),
+      ),
+    ];
+    final more = [
+      PillChip(
+        label: provider.age == AgeFilter.any ? 'Age' : provider.age.label,
+        icon: Icons.tune,
+        selected: provider.age != AgeFilter.any,
+        onTap: () => _pickAge(context),
+      ),
+      PillChip(
+        label: provider.location ?? 'Location',
+        icon: Icons.location_on_outlined,
+        selected: provider.location != null,
+        onTap: () => _pickLocation(context),
+      ),
+    ];
+
+    return Column(
       spacing: AppSpacing.sm,
-      runSpacing: AppSpacing.sm,
-      children: [
-        PillChip(label: 'All', selected: provider.type == null, onTap: () => provider.filterByType(null)),
-        PillChip(
-          label: 'Dogs',
-          selected: provider.type == PetType.dog,
-          onTap: () => provider.filterByType(PetType.dog),
-        ),
-        PillChip(
-          label: 'Cats',
-          selected: provider.type == PetType.cat,
-          onTap: () => provider.filterByType(PetType.cat),
-        ),
-        PillChip(
-          label: provider.age == AgeFilter.any ? 'Age' : provider.age.label,
-          icon: Icons.tune,
-          selected: provider.age != AgeFilter.any,
-          onTap: () => _pickAge(context),
-        ),
-        PillChip(
-          label: provider.location ?? 'Location',
-          icon: Icons.location_on_outlined,
-          selected: provider.location != null,
-          onTap: () => _pickLocation(context),
-        ),
-      ],
+      children: [PillRow(children: types), PillRow(children: more)],
     );
   }
 }
@@ -159,7 +163,7 @@ class _PetGrid extends StatelessWidget {
             crossAxisCount: columns,
             mainAxisSpacing: AppSpacing.md,
             crossAxisSpacing: AppSpacing.md,
-            childAspectRatio: 0.72,
+            childAspectRatio: PetCard.aspectRatio,
           ),
           itemCount: pets.length,
           itemBuilder: (context, index) {

@@ -89,32 +89,38 @@ class _FeaturedPets extends StatelessWidget {
     final provider = context.watch<PetsProvider>();
     final pets = provider.availablePets.where((pet) => pet.isFeatured).toList();
 
-    return SizedBox(
-      height: 240,
-      child: provider.isLoading
-          ? const LoadingView()
-          : provider.error != null
-              ? ErrorView(message: provider.error!, onRetry: provider.loadPets)
-              : ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: pets.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.md),
-                  itemBuilder: (context, index) {
-                    final pet = pets[index];
-                    return SizedBox(
-                      width: 170,
-                      child: PetCard(
-                        pet: pet,
-                        heroPrefix: 'home',
-                        onTap: () => Navigator.pushNamed(
-                          context,
-                          AppRoutes.petDetails,
-                          arguments: PetDetailsArgs(pet: pet, heroTag: 'home-${pet.id}'),
-                        ),
-                      ),
-                    );
-                  },
-                ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Two cards fill the row, the same size as the cards on Explore.
+        final width = ((constraints.maxWidth - AppSpacing.md) / 2).clamp(0.0, 200.0);
+        return SizedBox(
+          height: width / PetCard.aspectRatio,
+          child: provider.isLoading
+              ? const LoadingView()
+              : provider.error != null
+                  ? ErrorView(message: provider.error!, onRetry: provider.loadPets)
+                  : ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: pets.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.md),
+                      itemBuilder: (context, index) {
+                        final pet = pets[index];
+                        return SizedBox(
+                          width: width,
+                          child: PetCard(
+                            pet: pet,
+                            heroPrefix: 'home',
+                            onTap: () => Navigator.pushNamed(
+                              context,
+                              AppRoutes.petDetails,
+                              arguments: PetDetailsArgs(pet: pet, heroTag: 'home-${pet.id}'),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+        );
+      },
     );
   }
 }

@@ -10,6 +10,7 @@ import 'package:shelter/providers/navigation_provider.dart';
 import 'package:shelter/providers/pets_provider.dart';
 import 'package:shelter/providers/requests_provider.dart';
 import 'package:shelter/providers/theme_provider.dart';
+import 'package:shelter/screens/pet_details/pet_details_screen.dart';
 
 Widget buildApp() {
   const repository = MockShelterRepository(delay: Duration.zero);
@@ -120,6 +121,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull, reason: route);
     }
+
+    for (final pet in MockData.pets) {
+      Navigator.of(tester.element(find.byType(Scaffold).last))
+          .pushNamed('/pet-details', arguments: PetDetailsArgs(pet: pet, heroTag: 'test-${pet.id}'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: pet.name);
+    }
   });
 
   testWidgets('Volunteer form → Confirmation → My Requests shows the application', (tester) async {
@@ -153,7 +161,7 @@ void main() {
     await login(tester, 'admin@shelter.com');
     await tester.tap(find.text('Manage Requests'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Adoption Request'));
+    await tester.tap(find.text('Max – Adoption'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ListTile, 'Approved'));
     await tester.pumpAndSettle();
@@ -172,7 +180,7 @@ void main() {
     await tester.tap(find.text('Clear filters'));
     await tester.pumpAndSettle();
     expect(find.text('zzz'), findsNothing);
-    expect(find.text('Max'), findsWidgets);
+    expect(find.text('Lamis'), findsWidgets);
   });
 
   test('Refreshing keeps submitted requests and status changes', () async {

@@ -26,6 +26,8 @@ class OpportunityCard extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 250),
         padding: const EdgeInsets.all(AppSpacing.sm),
+        // Same height for one-line and two-line titles.
+        constraints: const BoxConstraints(minHeight: 100),
         decoration: BoxDecoration(
           color: colors.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
