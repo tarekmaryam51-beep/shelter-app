@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'app_colors.dart';
 import 'app_spacing.dart';
@@ -69,6 +70,13 @@ abstract final class AppTheme {
   static ThemeData get light => _build(_lightScheme, AppColors.textMain, AppColors.textSecondary);
   static ThemeData get dark => _build(_darkScheme, AppColors.darkText, AppColors.neutralRose);
 
+  /// Clock and battery colours: dark on the light theme, light on the dark one.
+  static SystemUiOverlayStyle systemBars(Brightness theme) => SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: theme == Brightness.light ? Brightness.dark : Brightness.light, // Android
+        statusBarBrightness: theme, // iOS
+      );
+
   static ThemeData _build(ColorScheme scheme, Color main, Color secondary) {
     final textTheme = _textTheme(main, secondary);
     final radius = BorderRadius.circular(AppSpacing.radiusLg);
@@ -85,6 +93,7 @@ abstract final class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
+        systemOverlayStyle: systemBars(scheme.brightness),
         titleTextStyle: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(

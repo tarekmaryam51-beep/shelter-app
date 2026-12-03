@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import 'core/constants/app_strings.dart';
@@ -21,6 +22,11 @@ class ShelterApp extends StatelessWidget {
       themeMode: themeMode,
       initialRoute: AppRoutes.splash,
       onGenerateRoute: AppRoutes.onGenerateRoute,
+      // For screens without an AppBar (the AppBar theme covers the others).
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: AppTheme.systemBars(Theme.of(context).brightness),
+        child: child!,
+      ),
     );
   }
 }

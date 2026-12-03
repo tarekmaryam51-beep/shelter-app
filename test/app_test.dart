@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shelter/app.dart';
@@ -58,6 +59,14 @@ void main() {
     await tester.tap(find.text('Get Started'));
     await tester.pumpAndSettle();
 
+    // The clock and battery stay readable: dark on light, light in dark mode.
+    Brightness? statusIcons() => SystemChrome.latestStyle?.statusBarIconBrightness;
+    await tester.tap(find.text('Sign Up'));
+    await tester.pumpAndSettle();
+    expect(statusIcons(), Brightness.dark);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+
     await tester.enterText(find.byType(TextFormField).at(0), 'maryam@email.com');
     await tester.enterText(find.byType(TextFormField).at(1), '123456');
     await tester.tap(find.text('Login'));
@@ -65,6 +74,12 @@ void main() {
 
     expect(find.text('Hello, Animal Lover!'), findsOneWidget);
     expect(find.text('Max'), findsWidgets);
+
+    expect(statusIcons(), Brightness.dark);
+    final context = tester.element(find.text('Hello, Animal Lover!'));
+    Provider.of<ThemeProvider>(context, listen: false).toggle(true);
+    await tester.pumpAndSettle();
+    expect(statusIcons(), Brightness.light);
   });
 
   test('Explore filters pets by type and search', () async {
