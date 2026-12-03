@@ -73,43 +73,47 @@ class _VolunteerFormScreenState extends State<VolunteerFormScreen> {
       body: SafeArea(
         child: Form(
           key: _formKey,
-          child: ListView(
+          // Not a lazy ListView: every field must stay alive to be validated.
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(AppSpacing.lg),
-            children: [
-              // Tapping the chosen activity goes back to pick another one.
-              OpportunityCard(
-                opportunity: widget.opportunity,
-                selected: true,
-                onTap: () => Navigator.pop(context),
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              AppTextField(
-                label: 'Full Name',
-                hint: 'Enter your name',
-                controller: _nameController,
-                validator: (v) => Validators.minLength(v, 3, field: 'Name'),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              AppTextField(
-                label: 'Phone Number',
-                hint: 'Enter your phone number',
-                controller: _phoneController,
-                keyboardType: TextInputType.phone,
-                validator: Validators.phone,
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              YesNoField(question: 'Have you volunteered before?'),
-              const SizedBox(height: AppSpacing.md),
-              AppTextField(
-                label: 'Why do you want to volunteer?',
-                hint: 'Tell us your reason',
-                controller: _reasonController,
-                maxLines: 3,
-                validator: (v) => Validators.minLength(v, 10, field: 'Reason'),
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              PrimaryButton(label: 'Submit Application', isLoading: _isSubmitting, onPressed: _submit),
-            ],
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Tapping the chosen activity goes back to pick another one.
+                OpportunityCard(
+                  opportunity: widget.opportunity,
+                  selected: true,
+                  onTap: () => Navigator.pop(context),
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                AppTextField(
+                  label: 'Full Name',
+                  hint: 'Enter your name',
+                  controller: _nameController,
+                  validator: (v) => Validators.minLength(v, 3, field: 'Name'),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                AppTextField(
+                  label: 'Phone Number',
+                  hint: 'Enter your phone number',
+                  controller: _phoneController,
+                  keyboardType: TextInputType.phone,
+                  validator: Validators.phone,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                YesNoField(question: 'Have you volunteered before?'),
+                const SizedBox(height: AppSpacing.md),
+                AppTextField(
+                  label: 'Why do you want to volunteer?',
+                  hint: 'Tell us your reason',
+                  controller: _reasonController,
+                  maxLines: 3,
+                  validator: (v) => Validators.minLength(v, 10, field: 'Reason'),
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                PrimaryButton(label: 'Submit Application', isLoading: _isSubmitting, onPressed: _submit),
+              ],
+            ),
           ),
         ),
       ),

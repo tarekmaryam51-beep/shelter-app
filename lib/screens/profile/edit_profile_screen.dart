@@ -57,34 +57,38 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       body: SafeArea(
         child: Form(
           key: _formKey,
-          child: ListView(
+          // Not a lazy ListView: every field must stay alive to be validated.
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(AppSpacing.lg),
-            children: [
-              AppTextField(
-                label: 'Full Name',
-                hint: 'Enter your name',
-                controller: _name,
-                validator: (v) => Validators.minLength(v, 3, field: 'Name'),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              AppTextField(
-                label: 'Email',
-                hint: 'Enter your email',
-                controller: _email,
-                keyboardType: TextInputType.emailAddress,
-                validator: Validators.email,
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              AppTextField(
-                label: 'Phone Number',
-                hint: 'Enter your phone number',
-                controller: _phone,
-                keyboardType: TextInputType.phone,
-                validator: Validators.phone,
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              PrimaryButton(label: 'Save Changes', onPressed: _save),
-            ],
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AppTextField(
+                  label: 'Full Name',
+                  hint: 'Enter your name',
+                  controller: _name,
+                  validator: (v) => Validators.minLength(v, 3, field: 'Name'),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                AppTextField(
+                  label: 'Email',
+                  hint: 'Enter your email',
+                  controller: _email,
+                  keyboardType: TextInputType.emailAddress,
+                  validator: Validators.email,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                AppTextField(
+                  label: 'Phone Number',
+                  hint: 'Enter your phone number',
+                  controller: _phone,
+                  keyboardType: TextInputType.phone,
+                  validator: Validators.phone,
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                PrimaryButton(label: 'Save Changes', onPressed: _save),
+              ],
+            ),
           ),
         ),
       ),

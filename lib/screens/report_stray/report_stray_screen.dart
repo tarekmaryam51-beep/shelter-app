@@ -60,43 +60,47 @@ class _ReportStrayScreenState extends State<ReportStrayScreen> {
       body: SafeArea(
         child: Form(
           key: _formKey,
-          child: ListView(
+          // Not a lazy ListView: every field must stay alive to be validated.
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(AppSpacing.lg),
-            children: [
-              PhotoUploadBox(title: 'Upload Photo', sampleImage: AppAssets.strayCat),
-              const SizedBox(height: AppSpacing.xl),
-              SelectField(
-                label: 'Animal Type',
-                hint: 'Select type',
-                options: MockData.animalTypes,
-                onChanged: (v) => _animalType = v.toLowerCase(),
-                validator: (v) => Validators.required(v, field: 'Animal type'),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              SelectField(
-                label: 'Animal Condition',
-                hint: 'Select condition',
-                options: MockData.conditions,
-                validator: (v) => Validators.required(v, field: 'Condition'),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              AppTextField(
-                label: 'Location',
-                hint: 'Enter location',
-                prefixIcon: Icons.location_on_outlined,
-                controller: _locationController,
-                validator: (v) => Validators.required(v, field: 'Location'),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              AppTextField(
-                label: 'Description',
-                hint: 'Tell us more...',
-                controller: _descriptionController,
-                maxLines: 3,
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              PrimaryButton(label: 'Submit Report', isLoading: _isSubmitting, onPressed: _submit),
-            ],
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                PhotoUploadBox(title: 'Upload Photo', sampleImage: AppAssets.strayCat),
+                const SizedBox(height: AppSpacing.xl),
+                SelectField(
+                  label: 'Animal Type',
+                  hint: 'Select type',
+                  options: MockData.animalTypes,
+                  onChanged: (v) => _animalType = v.toLowerCase(),
+                  validator: (v) => Validators.required(v, field: 'Animal type'),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                SelectField(
+                  label: 'Animal Condition',
+                  hint: 'Select condition',
+                  options: MockData.conditions,
+                  validator: (v) => Validators.required(v, field: 'Condition'),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                AppTextField(
+                  label: 'Location',
+                  hint: 'Enter location',
+                  prefixIcon: Icons.location_on_outlined,
+                  controller: _locationController,
+                  validator: (v) => Validators.required(v, field: 'Location'),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                AppTextField(
+                  label: 'Description',
+                  hint: 'Tell us more...',
+                  controller: _descriptionController,
+                  maxLines: 3,
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                PrimaryButton(label: 'Submit Report', isLoading: _isSubmitting, onPressed: _submit),
+              ],
+            ),
           ),
         ),
       ),

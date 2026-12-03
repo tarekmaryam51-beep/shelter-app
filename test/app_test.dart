@@ -193,4 +193,31 @@ void main() {
     expect(provider.filteredPets.any((p) => p.name == pet.name), isFalse);
     expect(provider.allPets.any((p) => p.name == pet.name), isTrue);
   });
+
+  testWidgets('Report form errors disappear once the fields are filled', (tester) async {
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+    await login(tester, 'sara@email.com');
+    await tester.tap(find.text('Report a Stray'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Submit Report'));
+    await tester.tap(find.text('Submit Report'));
+    await tester.pumpAndSettle();
+    expect(find.text('Please add a photo'), findsOneWidget);
+    expect(find.text('Location is required'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Upload Photo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Upload Photo'));
+    await tester.enterText(find.byType(TextFormField).first, 'Nasr City');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Select type'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cat'));
+    await tester.pumpAndSettle();
+    expect(find.text('Please add a photo'), findsNothing);
+    expect(find.text('Location is required'), findsNothing);
+    expect(find.text('Animal type is required'), findsNothing);
+    expect(find.text('Condition is required'), findsOneWidget);
+  });
 }

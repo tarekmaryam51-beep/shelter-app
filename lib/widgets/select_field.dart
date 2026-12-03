@@ -14,6 +14,7 @@ class SelectField extends FormField<String> {
     ValueChanged<String>? onChanged,
     super.validator,
   }) : super(
+          autovalidateMode: AutovalidateMode.onUserInteractionIfError,
           builder: (state) {
             final context = state.context;
             final theme = Theme.of(context);

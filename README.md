@@ -24,7 +24,7 @@ flutter pub get
 flutter run
 ```
 
-Requires Flutter 3.27 or newer. Test accounts: any valid email with a 6+ character password.
+Built and tested with Flutter 3.47 (Android and web). Test accounts: any valid email with a 6+ character password.
 Use `admin@shelter.com` to open the admin dashboard.
 
 ```bash

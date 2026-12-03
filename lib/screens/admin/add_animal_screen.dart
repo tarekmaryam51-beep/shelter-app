@@ -71,78 +71,82 @@ class _AddAnimalScreenState extends State<AddAnimalScreen> {
       body: SafeArea(
         child: Form(
           key: _formKey,
-          child: ListView(
+          // Not a lazy ListView: every field must stay alive to be validated.
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(AppSpacing.lg),
-            children: [
-              PhotoUploadBox(title: 'Upload Animal Photo', sampleImage: AppAssets.puppy),
-              const SizedBox(height: AppSpacing.xl),
-              AppTextField(
-                label: 'Animal Name',
-                hint: 'Enter name',
-                controller: _nameController,
-                validator: (v) => Validators.required(v, field: 'Name'),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: SelectField(
-                      label: 'Type',
-                      hint: 'Select type',
-                      options: const ['Dog', 'Cat'],
-                      onChanged: (v) => _type = v,
-                      validator: (v) => Validators.required(v, field: 'Type'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                PhotoUploadBox(title: 'Upload Animal Photo', sampleImage: AppAssets.puppy),
+                const SizedBox(height: AppSpacing.xl),
+                AppTextField(
+                  label: 'Animal Name',
+                  hint: 'Enter name',
+                  controller: _nameController,
+                  validator: (v) => Validators.required(v, field: 'Name'),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: SelectField(
+                        label: 'Type',
+                        hint: 'Select type',
+                        options: const ['Dog', 'Cat'],
+                        onChanged: (v) => _type = v,
+                        validator: (v) => Validators.required(v, field: 'Type'),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: SelectField(
-                      label: 'Age',
-                      hint: 'Select age',
-                      options: MockData.ages,
-                      onChanged: (v) => _age = v,
-                      validator: (v) => Validators.required(v, field: 'Age'),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: SelectField(
+                        label: 'Age',
+                        hint: 'Select age',
+                        options: MockData.ages,
+                        onChanged: (v) => _age = v,
+                        validator: (v) => Validators.required(v, field: 'Age'),
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: SelectField(
-                      label: 'Gender',
-                      hint: 'Select gender',
-                      options: MockData.genders,
-                      onChanged: (v) => _gender = v,
-                      validator: (v) => Validators.required(v, field: 'Gender'),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: SelectField(
+                        label: 'Gender',
+                        hint: 'Select gender',
+                        options: MockData.genders,
+                        onChanged: (v) => _gender = v,
+                        validator: (v) => Validators.required(v, field: 'Gender'),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: SelectField(
-                      label: 'Status',
-                      hint: 'Select status',
-                      options: MockData.statuses,
-                      onChanged: (v) => _status = v,
-                      validator: (v) => Validators.required(v, field: 'Status'),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: SelectField(
+                        label: 'Status',
+                        hint: 'Select status',
+                        options: MockData.statuses,
+                        onChanged: (v) => _status = v,
+                        validator: (v) => Validators.required(v, field: 'Status'),
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              AppTextField(
-                label: 'Description',
-                hint: 'Tell us more…',
-                controller: _descriptionController,
-                maxLines: 3,
-                validator: (v) => Validators.required(v, field: 'Description'),
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              PrimaryButton(label: 'Save Animal', onPressed: _save),
-            ],
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                AppTextField(
+                  label: 'Description',
+                  hint: 'Tell us more…',
+                  controller: _descriptionController,
+                  maxLines: 3,
+                  validator: (v) => Validators.required(v, field: 'Description'),
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                PrimaryButton(label: 'Save Animal', onPressed: _save),
+              ],
+            ),
           ),
         ),
       ),

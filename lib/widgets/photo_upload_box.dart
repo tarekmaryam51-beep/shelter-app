@@ -10,6 +10,7 @@ class PhotoUploadBox extends FormField<String> {
     required String title,
     required String sampleImage,
   }) : super(
+          autovalidateMode: AutovalidateMode.onUserInteractionIfError,
           validator: (value) => value == null ? 'Please add a photo' : null,
           builder: (state) {
             final theme = Theme.of(state.context);

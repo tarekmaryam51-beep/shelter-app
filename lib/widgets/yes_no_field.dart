@@ -10,6 +10,7 @@ class YesNoField extends FormField<bool> {
     ValueChanged<bool>? onChanged,
     super.initialValue,
   }) : super(
+          autovalidateMode: AutovalidateMode.onUserInteractionIfError,
           validator: (value) => value == null ? 'Please choose an answer' : null,
           builder: (state) {
             final theme = Theme.of(state.context);

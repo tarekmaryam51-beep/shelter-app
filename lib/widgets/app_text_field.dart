@@ -47,6 +47,7 @@ class _AppTextFieldState extends State<AppTextField> {
         TextFormField(
           controller: widget.controller,
           validator: widget.validator,
+          autovalidateMode: AutovalidateMode.onUserInteractionIfError, // clears an error once fixed
           obscureText: _obscure,
           keyboardType: widget.keyboardType,
           maxLines: widget.isPassword ? 1 : widget.maxLines,
