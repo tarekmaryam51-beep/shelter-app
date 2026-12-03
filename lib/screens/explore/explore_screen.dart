@@ -49,6 +49,7 @@ class _Filters extends StatelessWidget {
   final PetsProvider provider;
 
   Future<void> _pickAge(BuildContext context) async {
+    FocusManager.instance.primaryFocus?.unfocus();
     final picked = await showModalBottomSheet<AgeFilter>(
       context: context,
       showDragHandle: true,
@@ -71,6 +72,7 @@ class _Filters extends StatelessWidget {
 
   Future<void> _pickLocation(BuildContext context) async {
     // An empty string means "any location".
+    FocusManager.instance.primaryFocus?.unfocus();
     final picked = await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,

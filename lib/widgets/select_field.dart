@@ -22,6 +22,8 @@ class SelectField extends FormField<String> {
             final hasError = state.hasError;
 
             Future<void> pick() async {
+              // Otherwise the keyboard opens again when the sheet closes.
+              FocusManager.instance.primaryFocus?.unfocus();
               final picked = await showModalBottomSheet<String>(
                 context: context,
                 showDragHandle: true,

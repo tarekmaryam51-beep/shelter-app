@@ -219,5 +219,8 @@ void main() {
     expect(find.text('Location is required'), findsNothing);
     expect(find.text('Animal type is required'), findsNothing);
     expect(find.text('Condition is required'), findsOneWidget);
+
+    // The keyboard must not open again after the options sheet closes.
+    expect(tester.testTextInput.isVisible, isFalse);
   });
 }
