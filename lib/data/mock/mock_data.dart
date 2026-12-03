@@ -8,40 +8,8 @@ import '../models/volunteer_opportunity.dart';
 /// All dummy data for Phase 2. Only [MockShelterRepository] reads this file,
 /// so replacing it with a real API later does not touch the UI.
 abstract final class MockData {
+  // Order matches the Phase 1 Explore design; LoLo, Buddy and Max are featured on Home.
   static const List<Pet> pets = [
-    Pet(
-      id: 'p1',
-      name: 'Max',
-      type: PetType.dog,
-      ageYears: 2,
-      gender: PetGender.male,
-      health: 'Healthy',
-      location: 'Cairo',
-      description: 'A friendly and playful dog who loves to be around people.',
-      imagePath: AppAssets.max,
-    ),
-    Pet(
-      id: 'p2',
-      name: 'LoLo',
-      type: PetType.cat,
-      ageYears: 3,
-      gender: PetGender.female,
-      health: 'Vaccinated',
-      location: 'Giza',
-      description: 'A chatty cat who enjoys sunny windows and gentle cuddles.',
-      imagePath: AppAssets.lolo,
-    ),
-    Pet(
-      id: 'p3',
-      name: 'Buddy',
-      type: PetType.dog,
-      ageYears: 2,
-      gender: PetGender.male,
-      health: 'Healthy',
-      location: 'Alexandria',
-      description: 'A calm golden puppy who is great with children.',
-      imagePath: AppAssets.buddy,
-    ),
     Pet(
       id: 'p4',
       name: 'Lamis',
@@ -85,6 +53,42 @@ abstract final class MockData {
       location: 'Cairo',
       description: 'An energetic retriever who loves running in the garden.',
       imagePath: AppAssets.bold,
+    ),
+    Pet(
+      id: 'p2',
+      name: 'LoLo',
+      type: PetType.cat,
+      ageYears: 3,
+      gender: PetGender.female,
+      health: 'Vaccinated',
+      location: 'Giza',
+      description: 'A chatty cat who enjoys sunny windows and gentle cuddles.',
+      isFeatured: true,
+      imagePath: AppAssets.lolo,
+    ),
+    Pet(
+      id: 'p3',
+      name: 'Buddy',
+      type: PetType.dog,
+      ageYears: 2,
+      gender: PetGender.male,
+      health: 'Healthy',
+      location: 'Alexandria',
+      description: 'A calm golden puppy who is great with children.',
+      isFeatured: true,
+      imagePath: AppAssets.buddy,
+    ),
+    Pet(
+      id: 'p1',
+      name: 'Max',
+      type: PetType.dog,
+      ageYears: 2,
+      gender: PetGender.male,
+      health: 'Healthy',
+      location: 'Cairo',
+      description: 'A friendly and playful dog who loves to be around people.',
+      isFeatured: true,
+      imagePath: AppAssets.max,
     ),
   ];
 
@@ -140,8 +144,8 @@ abstract final class MockData {
   ];
 
   static const AppUser user = AppUser(
-    name: 'Manar Elshemy',
-    email: 'manar@email.com',
+    name: 'Sara Ahmed',
+    email: 'sara@email.com',
     phone: '01012345678',
   );
 

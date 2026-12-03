@@ -15,6 +15,7 @@ class Pet {
     required this.imagePath,
     this.shelterName = 'Happy Tails Shelter',
     this.isAvailable = true,
+    this.isFeatured = false,
   });
 
   final String id;
@@ -28,6 +29,9 @@ class Pet {
   final String imagePath;
   final String shelterName;
   final bool isAvailable;
+
+  /// Shown in "Pets Looking for a Home" on the Home screen.
+  final bool isFeatured;
 
   String get typeLabel => type == PetType.dog ? 'Dog' : 'Cat';
   String get genderLabel => gender == PetGender.male ? 'Male' : 'Female';
@@ -49,5 +53,6 @@ class Pet {
         imagePath: imagePath,
         shelterName: shelterName,
         isAvailable: isAvailable ?? this.isAvailable,
+        isFeatured: isFeatured,
       );
 }

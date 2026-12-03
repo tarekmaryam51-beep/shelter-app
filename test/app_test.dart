@@ -188,8 +188,9 @@ void main() {
   test('Animals marked not available are hidden from customers', () async {
     final provider = PetsProvider(const MockShelterRepository(delay: Duration.zero));
     await provider.loadPets();
-    provider.setAvailable(MockData.pets.first.id, false);
-    expect(provider.filteredPets.any((p) => p.name == 'Max'), isFalse);
-    expect(provider.allPets.any((p) => p.name == 'Max'), isTrue);
+    final pet = MockData.pets.first;
+    provider.setAvailable(pet.id, false);
+    expect(provider.filteredPets.any((p) => p.name == pet.name), isFalse);
+    expect(provider.allPets.any((p) => p.name == pet.name), isTrue);
   });
 }

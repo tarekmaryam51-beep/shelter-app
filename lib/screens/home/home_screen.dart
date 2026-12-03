@@ -80,14 +80,14 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-/// Horizontal list of the first few pets.
+/// Horizontal list of the featured pets.
 class _FeaturedPets extends StatelessWidget {
   const _FeaturedPets();
 
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<PetsProvider>();
-    final pets = provider.availablePets.take(5).toList();
+    final pets = provider.availablePets.where((pet) => pet.isFeatured).toList();
 
     return SizedBox(
       height: 240,
