@@ -94,39 +94,34 @@ class _Filters extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          PillChip(label: 'All', selected: provider.type == null, onTap: () => provider.filterByType(null)),
-          const SizedBox(width: AppSpacing.sm),
-          PillChip(
-            label: 'Dogs',
-            selected: provider.type == PetType.dog,
-            onTap: () => provider.filterByType(PetType.dog),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          PillChip(
-            label: 'Cats',
-            selected: provider.type == PetType.cat,
-            onTap: () => provider.filterByType(PetType.cat),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          PillChip(
-            label: provider.age == AgeFilter.any ? 'Age' : provider.age.label,
-            icon: Icons.tune,
-            selected: provider.age != AgeFilter.any,
-            onTap: () => _pickAge(context),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          PillChip(
-            label: provider.location ?? 'Location',
-            icon: Icons.location_on_outlined,
-            selected: provider.location != null,
-            onTap: () => _pickLocation(context),
-          ),
-        ],
-      ),
+    return Wrap(
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.sm,
+      children: [
+        PillChip(label: 'All', selected: provider.type == null, onTap: () => provider.filterByType(null)),
+        PillChip(
+          label: 'Dogs',
+          selected: provider.type == PetType.dog,
+          onTap: () => provider.filterByType(PetType.dog),
+        ),
+        PillChip(
+          label: 'Cats',
+          selected: provider.type == PetType.cat,
+          onTap: () => provider.filterByType(PetType.cat),
+        ),
+        PillChip(
+          label: provider.age == AgeFilter.any ? 'Age' : provider.age.label,
+          icon: Icons.tune,
+          selected: provider.age != AgeFilter.any,
+          onTap: () => _pickAge(context),
+        ),
+        PillChip(
+          label: provider.location ?? 'Location',
+          icon: Icons.location_on_outlined,
+          selected: provider.location != null,
+          onTap: () => _pickLocation(context),
+        ),
+      ],
     );
   }
 }

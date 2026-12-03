@@ -29,7 +29,7 @@ class YesNoField extends FormField<bool> {
                     children: [
                       Icon(
                         selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-                        color: selected ? theme.colorScheme.primary : theme.colorScheme.outline,
+                        color: selected ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,
                       ),
                       const SizedBox(width: AppSpacing.sm),
                       Text(text, style: theme.textTheme.bodyMedium),

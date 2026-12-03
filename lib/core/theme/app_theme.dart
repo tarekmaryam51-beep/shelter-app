@@ -132,6 +132,7 @@ abstract final class AppTheme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(borderRadius: radius),
       ),
+      dividerTheme: DividerThemeData(color: scheme.outline.withAlpha(100)),
       chipTheme: ChipThemeData(
         labelStyle: textTheme.labelMedium,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusSm)),

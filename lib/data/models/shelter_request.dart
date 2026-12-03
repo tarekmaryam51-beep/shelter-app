@@ -37,4 +37,13 @@ class ShelterRequest {
   final DateTime date;
   final RequestStatus status;
   final String imagePath;
+
+  ShelterRequest copyWith({RequestStatus? status}) => ShelterRequest(
+        id: id,
+        type: type,
+        title: title,
+        date: date,
+        status: status ?? this.status,
+        imagePath: imagePath,
+      );
 }

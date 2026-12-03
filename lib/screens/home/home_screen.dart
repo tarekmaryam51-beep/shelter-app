@@ -87,7 +87,7 @@ class _FeaturedPets extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<PetsProvider>();
-    final pets = provider.allPets.take(5).toList();
+    final pets = provider.availablePets.take(5).toList();
 
     return SizedBox(
       height: 240,

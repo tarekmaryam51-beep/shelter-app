@@ -11,10 +11,10 @@ This repository is **Phase 2** of the *Professional Training in Mobile Apps* pro
 - Home with quick actions (Adopt, Report a Stray, Volunteer) and featured pets
 - Explore: search, filter by type / age / location, pet grid, favourites
 - Animal Details with a Hero image transition and **Apply for Adoption**
-- Adoption Application, Report a Stray and Volunteer forms with validation
+- Adoption Application, Report a Stray and Volunteer Form with validation
 - Confirmation screen, then **My Requests** (Adoption / Rescue / Volunteer tabs with status badges)
 - Profile, Edit Profile and Settings with **dark mode**
-- Admin: Shelter Dashboard and Add New Animal (log in with any email containing `admin`)
+- Admin (log in with any email containing `admin`): Shelter Dashboard, Manage Animals (availability), Add New Animal, Manage Requests and Manage Reports (change a status and the customer sees it in My Requests)
 - Loading, empty and error states; custom page transitions; custom app icon
 
 ## How to run

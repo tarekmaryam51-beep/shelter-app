@@ -36,10 +36,13 @@ class PetsProvider extends ChangeNotifier {
   String? get location => _location;
   List<Pet> get allPets => List.unmodifiable(_pets);
 
-  List<String> get locations => (_pets.map((p) => p.location).toSet().toList()..sort());
+  /// Pets that can be adopted now (the only ones customers see).
+  List<Pet> get availablePets => _pets.where((p) => p.isAvailable).toList();
+
+  List<String> get locations => (availablePets.map((p) => p.location).toSet().toList()..sort());
 
   /// The pets shown on Explore after search and filters.
-  List<Pet> get filteredPets => _pets.where((pet) {
+  List<Pet> get filteredPets => availablePets.where((pet) {
         final matchesQuery = _query.isEmpty || pet.name.toLowerCase().contains(_query.toLowerCase());
         final matchesType = _type == null || pet.type == _type;
         final matchesAge = switch (_age) {
@@ -103,6 +106,12 @@ class PetsProvider extends ChangeNotifier {
   /// Used by the admin "Add New Animal" screen (kept in memory only).
   void addPet(Pet pet) {
     _pets = [pet, ..._pets];
+    notifyListeners();
+  }
+
+  /// Used by the admin "Manage Animals" screen.
+  void setAvailable(String id, bool isAvailable) {
+    _pets = [for (final p in _pets) p.id == id ? p.copyWith(isAvailable: isAvailable) : p];
     notifyListeners();
   }
 }

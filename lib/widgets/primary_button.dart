@@ -16,7 +16,7 @@ class PrimaryButton extends StatelessWidget {
   final IconData? icon;
   final bool isLoading;
 
-  /// Optional override, e.g. the green "Join Us" / admin buttons.
+  /// Optional override for the green "Join Us" / admin buttons.
   final Color? backgroundColor;
 
   @override
@@ -24,7 +24,9 @@ class PrimaryButton extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return ElevatedButton(
       onPressed: isLoading ? null : onPressed,
-      style: backgroundColor == null ? null : ElevatedButton.styleFrom(backgroundColor: backgroundColor),
+      style: backgroundColor == null
+          ? null
+          : ElevatedButton.styleFrom(backgroundColor: backgroundColor, foregroundColor: colors.onSecondary),
       child: isLoading
           ? SizedBox.square(
               dimension: 22,

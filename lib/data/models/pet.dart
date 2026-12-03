@@ -31,5 +31,23 @@ class Pet {
 
   String get typeLabel => type == PetType.dog ? 'Dog' : 'Cat';
   String get genderLabel => gender == PetGender.male ? 'Male' : 'Female';
-  String get ageLabel => ageYears == 1 ? '1 Year' : '$ageYears Years';
+  String get ageLabel => switch (ageYears) {
+        0 => '< 1 Year',
+        1 => '1 Year',
+        _ => '$ageYears Years',
+      };
+
+  Pet copyWith({bool? isAvailable}) => Pet(
+        id: id,
+        name: name,
+        type: type,
+        ageYears: ageYears,
+        gender: gender,
+        health: health,
+        location: location,
+        description: description,
+        imagePath: imagePath,
+        shelterName: shelterName,
+        isAvailable: isAvailable ?? this.isAvailable,
+      );
 }

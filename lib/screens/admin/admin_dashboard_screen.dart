@@ -6,7 +6,6 @@ import '../../core/theme/app_spacing.dart';
 import '../../data/models/dashboard_stats.dart';
 import '../../data/repositories/shelter_repository.dart';
 import '../../providers/auth_provider.dart';
-import '../../widgets/app_feedback.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/stat_card.dart';
 import '../../widgets/state_views.dart';
@@ -71,19 +70,19 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 PrimaryButton(
                   label: 'Manage Animals',
                   backgroundColor: green,
-                  onPressed: () => Navigator.pushNamed(context, AppRoutes.addAnimal),
+                  onPressed: () => Navigator.pushNamed(context, AppRoutes.manageAnimals),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 PrimaryButton(
                   label: 'Manage Requests',
                   backgroundColor: green,
-                  onPressed: () => AppFeedback.snack(context, '${stats.pendingRequests} requests waiting for review'),
+                  onPressed: () => Navigator.pushNamed(context, AppRoutes.manageRequests),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 PrimaryButton(
                   label: 'Manage Reports',
                   backgroundColor: green,
-                  onPressed: () => AppFeedback.snack(context, '${stats.newReports} new stray reports'),
+                  onPressed: () => Navigator.pushNamed(context, AppRoutes.manageReports),
                 ),
               ],
             );

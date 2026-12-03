@@ -27,6 +27,7 @@ class _AddAnimalScreenState extends State<AddAnimalScreen> {
   String? _type;
   String? _age;
   String? _gender;
+  String? _status;
 
   @override
   void dispose() {
@@ -56,6 +57,7 @@ class _AddAnimalScreenState extends State<AddAnimalScreen> {
             location: 'Cairo',
             description: _descriptionController.text.trim(),
             imagePath: isDog ? AppAssets.puppy : AppAssets.strayCat,
+            isAvailable: _status == 'Available',
           ),
         );
     AppFeedback.snack(context, '${_nameController.text.trim()} was added to the shelter list');
@@ -124,6 +126,7 @@ class _AddAnimalScreenState extends State<AddAnimalScreen> {
                       label: 'Status',
                       hint: 'Select status',
                       options: MockData.statuses,
+                      onChanged: (v) => _status = v,
                       validator: (v) => Validators.required(v, field: 'Status'),
                     ),
                   ),

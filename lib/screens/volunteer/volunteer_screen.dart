@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/constants/app_assets.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_spacing.dart';
-import '../../data/models/shelter_request.dart';
 import '../../data/models/volunteer_opportunity.dart';
 import '../../data/repositories/shelter_repository.dart';
-import '../../providers/requests_provider.dart';
 import '../../widgets/app_feedback.dart';
 import '../../widgets/opportunity_card.dart';
 import '../../widgets/primary_button.dart';
@@ -30,34 +27,13 @@ class _VolunteerScreenState extends State<VolunteerScreen> {
     _future = context.read<ShelterRepository>().getOpportunities();
   }
 
-  Future<void> _join() async {
+  void _join() {
     final selected = _selected;
     if (selected == null) {
       AppFeedback.snack(context, 'Please choose an opportunity first.');
       return;
     }
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Join this activity?'),
-        content: Text('${selected.title}\n${selected.date} · ${selected.place}'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Join')),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
-    context.read<RequestsProvider>().addRequest(
-          type: RequestType.volunteer,
-          title: selected.title,
-          imagePath: AppAssets.volunteerBadge,
-        );
-    Navigator.pushNamed(
-      context,
-      AppRoutes.confirmation,
-      arguments: 'You applied for "${selected.title}". We will contact you with the details.',
-    );
+    Navigator.pushNamed(context, AppRoutes.volunteerForm, arguments: selected);
   }
 
   @override
@@ -87,7 +63,11 @@ class _VolunteerScreenState extends State<VolunteerScreen> {
                       ],
                     ),
                   ),
-                  Image.asset(AppAssets.hand, height: 70),
+                  CircleAvatar(
+                    radius: 34,
+                    backgroundColor: colors.primaryContainer,
+                    child: Icon(Icons.volunteer_activism, size: 36, color: colors.primary),
+                  ),
                 ],
               ),
               const SizedBox(height: AppSpacing.xl),

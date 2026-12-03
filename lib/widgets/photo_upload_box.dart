@@ -29,7 +29,13 @@ class PhotoUploadBox extends FormField<String> {
                       color: colors.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                       border: Border.all(color: state.hasError ? colors.error : colors.outline),
-                      image: hasPhoto ? DecorationImage(image: AssetImage(state.value!), fit: BoxFit.cover) : null,
+                      image: hasPhoto
+                          ? DecorationImage(
+                              image: AssetImage(state.value!),
+                              fit: BoxFit.cover,
+                              alignment: Alignment.topCenter,
+                            )
+                          : null,
                     ),
                     child: hasPhoto
                         ? Align(

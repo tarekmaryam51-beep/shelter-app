@@ -10,16 +10,42 @@ class RequestsProvider extends ChangeNotifier {
 
   List<ShelterRequest> _requests = [];
   bool _isLoading = false;
+  String? _error;
+  RequestType _selectedType = RequestType.adoption;
 
   bool get isLoading => _isLoading;
+  String? get error => _error;
+
+  /// The open tab on My Requests.
+  RequestType get selectedType => _selectedType;
+
+  void selectType(RequestType type) {
+    _selectedType = type;
+    notifyListeners();
+  }
 
   List<ShelterRequest> byType(RequestType type) => _requests.where((r) => r.type == type).toList();
 
   Future<void> loadRequests() async {
     _isLoading = true;
+    _error = null;
     notifyListeners();
-    _requests = await _repository.getRequests();
-    _isLoading = false;
+    try {
+      final loaded = await _repository.getRequests();
+      // Requests made or updated in this session are kept when refreshing.
+      final knownIds = _requests.map((r) => r.id).toSet();
+      _requests = [..._requests, ...loaded.where((r) => !knownIds.contains(r.id))];
+    } catch (_) {
+      _error = 'Could not load requests. Please try again.';
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  /// Used by the admin screens to approve, reject or start a request.
+  void updateStatus(String id, RequestStatus status) {
+    _requests = [for (final r in _requests) r.id == id ? r.copyWith(status: status) : r];
     notifyListeners();
   }
 
@@ -39,6 +65,7 @@ class RequestsProvider extends ChangeNotifier {
       imagePath: imagePath,
     );
     _requests = [request, ..._requests];
+    _selectedType = type; // My Requests opens on the new request
     notifyListeners();
   }
 }

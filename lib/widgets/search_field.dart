@@ -17,6 +17,15 @@ class _SearchFieldState extends State<SearchField> {
   late final TextEditingController _controller = TextEditingController(text: widget.initialValue);
 
   @override
+  void didUpdateWidget(SearchField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Keep the text in sync when the query changes elsewhere ("Clear filters").
+    if (widget.initialValue != oldWidget.initialValue && widget.initialValue != _controller.text) {
+      _controller.text = widget.initialValue;
+    }
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();

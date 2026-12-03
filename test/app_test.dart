@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shelter/app.dart';
+import 'package:shelter/data/mock/mock_data.dart';
+import 'package:shelter/data/models/shelter_request.dart';
 import 'package:shelter/data/repositories/shelter_repository.dart';
 import 'package:shelter/providers/auth_provider.dart';
 import 'package:shelter/providers/navigation_provider.dart';
@@ -22,6 +24,15 @@ Widget buildApp() {
     ],
     child: const ShelterApp(),
   );
+}
+
+Future<void> login(WidgetTester tester, String email) async {
+  await tester.tap(find.text('Get Started'));
+  await tester.pumpAndSettle();
+  await tester.enterText(find.byType(TextFormField).at(0), email);
+  await tester.enterText(find.byType(TextFormField).at(1), '123456');
+  await tester.tap(find.text('Login'));
+  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -100,11 +111,85 @@ void main() {
       '/settings',
       '/edit-profile',
       '/add-animal',
-      '/admin-dashboard'
+      '/admin-dashboard',
+      '/manage-animals',
+      '/manage-requests',
+      '/manage-reports',
     ]) {
       Navigator.of(tester.element(find.byType(Scaffold).last)).pushNamed(route);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull, reason: route);
     }
+  });
+
+  testWidgets('Volunteer form → Confirmation → My Requests shows the application', (tester) async {
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+    await login(tester, 'maryam@email.com');
+    await tester.tap(find.text('Volunteer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Feeding Animals'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Join Us'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('No'));
+    await tester.enterText(find.byType(TextFormField).last, 'I love helping animals');
+    await tester.ensureVisible(find.text('Submit Application'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Submit Application'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('View My Requests'));
+    await tester.pumpAndSettle();
+
+    // The Volunteer tab is already open on the new application.
+    expect(find.text('Feeding Animals'), findsOneWidget);
+    expect(find.text('Pending'), findsOneWidget);
+  });
+
+  testWidgets('Admin opens Manage Requests and approves one', (tester) async {
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+    await login(tester, 'admin@shelter.com');
+    await tester.tap(find.text('Manage Requests'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Adoption Request'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ListTile, 'Approved'));
+    await tester.pumpAndSettle();
+    expect(find.text('Approved'), findsOneWidget);
+    expect(find.text('Pending'), findsNothing);
+  });
+
+  testWidgets('Clear filters also empties the search box', (tester) async {
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+    await login(tester, 'maryam@email.com');
+    await tester.tap(find.text('Explore'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'zzz');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Clear filters'));
+    await tester.pumpAndSettle();
+    expect(find.text('zzz'), findsNothing);
+    expect(find.text('Max'), findsWidgets);
+  });
+
+  test('Refreshing keeps submitted requests and status changes', () async {
+    final provider = RequestsProvider(const MockShelterRepository(delay: Duration.zero));
+    await provider.loadRequests();
+    provider.addRequest(type: RequestType.rescue, title: 'New report', imagePath: 'x');
+    provider.updateStatus('r1', RequestStatus.approved);
+    await provider.loadRequests();
+    expect(provider.byType(RequestType.rescue).first.title, 'New report');
+    expect(provider.byType(RequestType.adoption).single.status, RequestStatus.approved);
+  });
+
+  test('Animals marked not available are hidden from customers', () async {
+    final provider = PetsProvider(const MockShelterRepository(delay: Duration.zero));
+    await provider.loadPets();
+    provider.setAvailable(MockData.pets.first.id, false);
+    expect(provider.filteredPets.any((p) => p.name == 'Max'), isFalse);
+    expect(provider.allPets.any((p) => p.name == 'Max'), isTrue);
   });
 }
