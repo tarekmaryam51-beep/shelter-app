@@ -19,6 +19,8 @@ abstract final class MockData {
       health: 'Healthy',
       location: 'Cairo',
       description: 'A fluffy, relaxed cat looking for a quiet home.',
+      size: PetSize.small,
+      energy: PetEnergy.calm,
       imagePath: AppAssets.lamis,
     ),
     Pet(
@@ -30,6 +32,8 @@ abstract final class MockData {
       health: 'Neutered',
       location: 'Mansoura',
       description: 'A small, curious dog who loves walks and treats.',
+      size: PetSize.small,
+      energy: PetEnergy.playful,
       imagePath: AppAssets.simba,
     ),
     Pet(
@@ -41,6 +45,8 @@ abstract final class MockData {
       health: 'Vaccinated',
       location: 'Giza',
       description: 'A playful tabby who gets along with other cats.',
+      size: PetSize.small,
+      energy: PetEnergy.playful,
       imagePath: AppAssets.basbosa,
     ),
     Pet(
@@ -52,6 +58,8 @@ abstract final class MockData {
       health: 'Healthy',
       location: 'Cairo',
       description: 'An energetic retriever who loves running in the garden.',
+      size: PetSize.large,
+      energy: PetEnergy.active,
       imagePath: AppAssets.bold,
     ),
     Pet(
@@ -64,6 +72,8 @@ abstract final class MockData {
       location: 'Giza',
       description: 'A chatty cat who enjoys sunny windows and gentle cuddles.',
       isFeatured: true,
+      size: PetSize.small,
+      energy: PetEnergy.calm,
       imagePath: AppAssets.lolo,
     ),
     Pet(
@@ -76,6 +86,8 @@ abstract final class MockData {
       location: 'Alexandria',
       description: 'A calm golden puppy who is great with children.',
       isFeatured: true,
+      size: PetSize.large,
+      energy: PetEnergy.calm,
       imagePath: AppAssets.buddy,
     ),
     Pet(
@@ -88,6 +100,8 @@ abstract final class MockData {
       location: 'Cairo',
       description: 'A friendly and playful dog who loves to be around people.',
       isFeatured: true,
+      size: PetSize.medium,
+      energy: PetEnergy.playful,
       imagePath: AppAssets.max,
     ),
   ];

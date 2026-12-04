@@ -66,6 +66,8 @@ class HomeScreen extends StatelessWidget {
               ),
             ],
           ),
+          const SizedBox(height: AppSpacing.lg),
+          const _AskAiBanner(),
           const SizedBox(height: AppSpacing.xl),
           SectionTitle(
             title: 'Pets Looking for a Home',
@@ -75,6 +77,50 @@ class HomeScreen extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           const _FeaturedPets(),
         ],
+      ),
+    );
+  }
+}
+
+/// Opens Shelter AI, the chat that recommends the best pet for the user.
+class _AskAiBanner extends StatelessWidget {
+  const _AskAiBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Card(
+      color: colors.secondary,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => Navigator.pushNamed(context, AppRoutes.petAdvisor),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: 22,
+                backgroundColor: colors.primary,
+                child: Icon(Icons.auto_awesome, color: colors.onPrimary),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Which pet suits you?',
+                        style: theme.textTheme.titleMedium
+                            ?.copyWith(color: colors.onSecondary, fontWeight: FontWeight.w600)),
+                    Text('Ask Shelter AI for a match',
+                        style: theme.textTheme.bodySmall?.copyWith(color: colors.onSecondary)),
+                  ],
+                ),
+              ),
+              Icon(Icons.arrow_forward, color: colors.onSecondary),
+            ],
+          ),
+        ),
       ),
     );
   }

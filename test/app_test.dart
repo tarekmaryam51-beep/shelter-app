@@ -3,9 +3,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shelter/app.dart';
+import 'package:shelter/data/advisor/pet_matcher.dart';
 import 'package:shelter/data/mock/mock_data.dart';
+import 'package:shelter/data/models/pet.dart';
+import 'package:shelter/data/models/pet_match.dart';
 import 'package:shelter/data/models/shelter_request.dart';
 import 'package:shelter/data/repositories/shelter_repository.dart';
+import 'package:shelter/providers/advisor_provider.dart';
 import 'package:shelter/providers/auth_provider.dart';
 import 'package:shelter/providers/navigation_provider.dart';
 import 'package:shelter/providers/pets_provider.dart';
@@ -245,5 +249,42 @@ void main() {
 
     // The keyboard must not open again after the options sheet closes.
     expect(tester.testTextInput.isVisible, isFalse);
+  });
+
+  test('Shelter AI suggests a calm cat for a small city apartment', () {
+    const prefs = PetPreferences(
+      space: HomeSpace.smallApartment,
+      neighbourhood: Neighbourhood.busyCity,
+      time: TimeAtHome.rarely,
+      energy: PetEnergy.calm,
+      preference: PetPreference.cat,
+    );
+    final matches = PetMatcher.rank(prefs, MockData.pets);
+    expect(matches, hasLength(2));
+    expect(matches.every((m) => m.pet.type == PetType.cat && m.pet.energy == PetEnergy.calm), isTrue);
+    expect(matches.first.reasons, isNotEmpty);
+  });
+
+  test('Shelter AI understands typed answers in English and Arabic', () {
+    final home = AdvisorProvider.questions.first;
+    expect(AdvisorProvider.matchOption(home, 'I live in a villa with a garden'), 2);
+    expect(AdvisorProvider.matchOption(home, 'شقة صغيرة'), 0);
+    expect(AdvisorProvider.matchOption(home, 'hello'), isNull);
+  });
+
+  testWidgets('Shelter AI chat asks 5 questions and shows matches', (tester) async {
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+    await login(tester, 'sara@email.com');
+
+    await tester.tap(find.text('Ask Shelter AI for a match'));
+    await tester.pumpAndSettle();
+    for (final answer in ['House with a garden', 'Quiet area', 'Most of the day', 'Very active', 'Dog']) {
+      await tester.tap(find.text(answer));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Here are your best matches:'), findsOneWidget);
+    expect(find.text('Bold'), findsOneWidget);
+    expect(find.textContaining('% match'), findsNWidgets(2));
   });
 }

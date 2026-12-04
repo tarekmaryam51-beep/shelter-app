@@ -4,6 +4,7 @@ import '../../data/models/pet.dart';
 import '../../data/models/shelter_request.dart';
 import '../../data/models/volunteer_opportunity.dart';
 import '../../screens/adoption/adoption_form_screen.dart';
+import '../../screens/advisor/pet_advisor_screen.dart';
 import '../../screens/admin/add_animal_screen.dart';
 import '../../screens/admin/admin_dashboard_screen.dart';
 import '../../screens/admin/manage_animals_screen.dart';
@@ -39,6 +40,7 @@ abstract final class AppRoutes {
   static const String manageAnimals = '/manage-animals';
   static const String manageRequests = '/manage-requests';
   static const String manageReports = '/manage-reports';
+  static const String petAdvisor = '/pet-advisor'; // Shelter AI chat
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     final args = settings.arguments;
@@ -63,6 +65,7 @@ abstract final class AppRoutes {
           title: 'Manage Requests',
           types: [RequestType.adoption, RequestType.volunteer],
         ),
+      petAdvisor => const PetAdvisorScreen(),
       manageReports => const ManageRequestsScreen(title: 'Manage Reports', types: [RequestType.rescue]),
       _ => const SplashScreen(),
     };

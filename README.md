@@ -9,6 +9,7 @@ This repository is **Phase 2** of the *Professional Training in Mobile Apps* pro
 
 - Splash, Login and Sign Up with form validation
 - Home with quick actions (Adopt, Report a Stray, Volunteer) and featured pets
+- **Shelter AI**: a chat that asks five questions about your home and lifestyle, then suggests the best matching pets with a match score and reasons. It runs inside the app with simple rules (no API), and a real AI service can replace it later behind `ShelterRepository.recommendPets`
 - Explore: search, filter by type / age / location, pet grid, favourites
 - Animal Details with a Hero image transition and **Apply for Adoption**
 - Adoption Application, Report a Stray and Volunteer Form with validation
@@ -44,10 +45,11 @@ lib/
 │   ├── theme/               # Colours, spacing, light & dark ThemeData (Poppins)
 │   └── utils/               # Form validators
 ├── data/
+│   ├── advisor/             # Matching rules used by Shelter AI
 │   ├── models/              # Pet, ShelterRequest, VolunteerOpportunity, AppUser…
 │   ├── mock/                # All dummy data (the only place data is written)
 │   └── repositories/        # ShelterRepository interface + MockShelterRepository
-├── providers/               # State (Provider): auth, pets, requests, theme, navigation
+├── providers/               # State (Provider): auth, pets, requests, theme, navigation, Shelter AI chat
 ├── screens/                 # One folder per feature / screen
 └── widgets/                 # Reusable widgets (buttons, fields, cards, badges, states)
 ```
@@ -66,6 +68,7 @@ To connect a real API later, write an `ApiShelterRepository` that implements the
 | <img src="screenshots/12_profile.png" width="230" alt="Profile"><br>Profile | <img src="screenshots/13_edit_profile.png" width="230" alt="Edit Profile"><br>Edit Profile | <img src="screenshots/13b_settings_dark.png" width="230" alt="Settings (Dark Mode)"><br>Settings (Dark Mode) |
 | <img src="screenshots/15_home_dark.png" width="230" alt="Home (Dark Mode)"><br>Home (Dark Mode) | <img src="screenshots/18_admin.png" width="230" alt="Admin Dashboard"><br>Admin Dashboard | <img src="screenshots/19_add_animal.png" width="230" alt="Add New Animal"><br>Add New Animal |
 | <img src="screenshots/20_manage_animals.png" width="230" alt="Manage Animals"><br>Manage Animals | <img src="screenshots/21_manage_requests.png" width="230" alt="Manage Requests"><br>Manage Requests | <img src="screenshots/22_manage_reports.png" width="230" alt="Manage Reports"><br>Manage Reports |
+| <img src="screenshots/23_shelter_ai_chat.png" width="230" alt="Shelter AI (Chat)"><br>Shelter AI (Chat) | <img src="screenshots/24_shelter_ai_matches.png" width="230" alt="Shelter AI (Matches)"><br>Shelter AI (Matches) | <img src="screenshots/25_shelter_ai_dark.png" width="230" alt="Shelter AI (Dark Mode)"><br>Shelter AI (Dark Mode) |
 
 ## Team
 

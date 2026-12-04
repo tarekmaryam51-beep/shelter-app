@@ -1,7 +1,9 @@
+import '../advisor/pet_matcher.dart';
 import '../mock/mock_data.dart';
 import '../models/app_user.dart';
 import '../models/dashboard_stats.dart';
 import '../models/pet.dart';
+import '../models/pet_match.dart';
 import '../models/shelter_request.dart';
 import '../models/volunteer_opportunity.dart';
 
@@ -15,6 +17,9 @@ abstract class ShelterRepository {
   Future<List<VolunteerOpportunity>> getOpportunities();
   Future<List<ShelterRequest>> getRequests();
   Future<DashboardStats> getDashboardStats();
+
+  /// Shelter AI: the best pets for the user's answers, chosen from [pets].
+  Future<List<PetMatch>> recommendPets(PetPreferences prefs, List<Pet> pets);
 }
 
 /// Serves the mock data from [MockData] with a short fake delay,
@@ -60,5 +65,11 @@ class MockShelterRepository implements ShelterRepository {
   Future<DashboardStats> getDashboardStats() async {
     await Future<void>.delayed(delay);
     return MockData.stats;
+  }
+
+  @override
+  Future<List<PetMatch>> recommendPets(PetPreferences prefs, List<Pet> pets) async {
+    await Future<void>.delayed(delay);
+    return PetMatcher.rank(prefs, pets);
   }
 }
