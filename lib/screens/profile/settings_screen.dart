@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_spacing.dart';
-import '../../providers/theme_provider.dart';
+import '../../providers/settings_provider.dart';
 import '../../widgets/app_feedback.dart';
 import '../../widgets/profile_menu_tile.dart';
 
@@ -18,7 +18,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final themeProvider = context.watch<ThemeProvider>();
+    final settings = context.watch<SettingsProvider>();
     final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -33,8 +33,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ProfileMenuTile(
                   icon: Icons.dark_mode_outlined,
                   label: 'Dark mode',
-                  onTap: () => themeProvider.toggle(!themeProvider.isDark),
-                  trailing: Switch(value: themeProvider.isDark, onChanged: themeProvider.toggle),
+                  onTap: () => settings.setDark(!settings.isDark),
+                  trailing: Switch(value: settings.isDark, onChanged: settings.setDark),
                 ),
                 const Divider(height: 1),
                 ProfileMenuTile(

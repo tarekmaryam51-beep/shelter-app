@@ -1,11 +1,11 @@
 import '../models/pet.dart';
 import '../models/pet_match.dart';
 
-/// The "brain" of Shelter AI in Phase 2: simple, explainable rules.
+/// The "brain" of Shelter AI: simple, explainable rules.
 ///
 /// Every answer adds or removes points for each pet, and every rule that
-/// helps a pet also gives a short reason. In a later phase this class can be
-/// replaced by a real AI service behind [ShelterRepository.recommendPets].
+/// helps a pet also gives a short reason. A real AI service could replace this
+/// class later, behind `ShelterRepository.recommendPets`.
 abstract final class PetMatcher {
   /// Returns the best [count] pets for [prefs], best first.
   static List<PetMatch> rank(PetPreferences prefs, List<Pet> pets, {int count = 2}) {

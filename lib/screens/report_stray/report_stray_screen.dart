@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_assets.dart';
+import '../../core/constants/form_options.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/utils/validators.dart';
-import '../../data/mock/mock_data.dart';
 import '../../data/models/shelter_request.dart';
 import '../../providers/requests_provider.dart';
 import '../../widgets/app_text_field.dart';
@@ -71,7 +71,7 @@ class _ReportStrayScreenState extends State<ReportStrayScreen> {
                 SelectField(
                   label: 'Animal Type',
                   hint: 'Select type',
-                  options: MockData.animalTypes,
+                  options: FormOptions.strayTypes,
                   onChanged: (v) => _animalType = v.toLowerCase(),
                   validator: (v) => Validators.required(v, field: 'Animal type'),
                 ),
@@ -79,7 +79,7 @@ class _ReportStrayScreenState extends State<ReportStrayScreen> {
                 SelectField(
                   label: 'Animal Condition',
                   hint: 'Select condition',
-                  options: MockData.conditions,
+                  options: FormOptions.conditions,
                   validator: (v) => Validators.required(v, field: 'Condition'),
                 ),
                 const SizedBox(height: AppSpacing.lg),

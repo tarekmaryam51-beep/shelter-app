@@ -5,14 +5,14 @@ import 'package:provider/provider.dart';
 import 'core/constants/app_strings.dart';
 import 'core/routes/app_routes.dart';
 import 'core/theme/app_theme.dart';
-import 'providers/theme_provider.dart';
+import 'providers/settings_provider.dart';
 
 class ShelterApp extends StatelessWidget {
   const ShelterApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final themeMode = context.watch<ThemeProvider>().mode;
+    final themeMode = context.watch<SettingsProvider>().themeMode;
 
     return MaterialApp(
       title: AppStrings.appName,

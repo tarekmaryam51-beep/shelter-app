@@ -59,7 +59,7 @@ abstract final class AppRoutes {
       editProfile => const EditProfileScreen(),
       AppRoutes.settings => const SettingsScreen(),
       adminDashboard => const AdminDashboardScreen(),
-      addAnimal => const AddAnimalScreen(),
+      addAnimal => AddAnimalScreen(pet: args as Pet?),
       manageAnimals => const ManageAnimalsScreen(),
       manageRequests => const ManageRequestsScreen(
           title: 'Manage Requests',

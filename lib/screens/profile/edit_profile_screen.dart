@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/app_spacing.dart';
 import '../../core/utils/validators.dart';
-import '../../data/mock/mock_data.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/app_feedback.dart';
 import '../../widgets/app_text_field.dart';
@@ -25,7 +24,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   @override
   void initState() {
     super.initState();
-    final user = context.read<AuthProvider>().user ?? MockData.user;
+    final user = context.read<AuthProvider>().user!;
     _name = TextEditingController(text: user.name);
     _email = TextEditingController(text: user.email);
     _phone = TextEditingController(text: user.phone);

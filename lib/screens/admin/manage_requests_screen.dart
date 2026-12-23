@@ -37,7 +37,7 @@ class ManageRequestsScreen extends StatelessWidget {
       ),
     );
     if (picked == null || !context.mounted) return;
-    context.read<RequestsProvider>().updateStatus(request.id, picked);
+    context.read<RequestsProvider>().updateStatus(request, picked);
     AppFeedback.snack(context, '${request.title}: ${picked.label}');
   }
 

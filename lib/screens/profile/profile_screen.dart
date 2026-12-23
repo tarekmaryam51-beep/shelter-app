@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_spacing.dart';
-import '../../data/mock/mock_data.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/navigation_provider.dart';
 import '../../widgets/leaf_background.dart';
@@ -34,8 +33,9 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    // Falls back to the demo user if the app was opened without logging in.
-    final user = context.watch<AuthProvider>().user ?? MockData.user;
+    // Null for a moment while logging out.
+    final user = context.watch<AuthProvider>().user;
+    if (user == null) return const SizedBox();
 
     return LeafBackground(
         mirrored: true,

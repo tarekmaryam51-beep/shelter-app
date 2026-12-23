@@ -1,3 +1,4 @@
+/// The numbers on the Shelter Dashboard, counted from the database.
 class DashboardStats {
   const DashboardStats({
     required this.totalAnimals,
