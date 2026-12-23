@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/constants/app_assets.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/utils/validators.dart';
 import '../../core/constants/form_options.dart';
@@ -25,12 +24,22 @@ class AddAnimalScreen extends StatefulWidget {
 
 class _AddAnimalScreenState extends State<AddAnimalScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _nameController = TextEditingController();
-  final _descriptionController = TextEditingController();
-  String? _type;
-  String? _age;
-  String? _gender;
-  String? _status;
+  late final _nameController = TextEditingController(text: widget.pet?.name);
+  late final _descriptionController = TextEditingController(text: widget.pet?.description);
+
+  // The form starts with the values of the animal being edited, if there is one.
+  late String? _photoPath = widget.pet?.imagePath;
+  late String? _type = widget.pet?.typeLabel;
+  late String? _age = widget.pet == null ? null : FormOptions.ages[widget.pet!.ageYears];
+  late String? _gender = widget.pet?.genderLabel;
+  late String? _health = widget.pet?.health;
+  late String? _city = widget.pet?.location;
+  late PetSize? _size = widget.pet?.size;
+  late PetEnergy? _energy = widget.pet?.energy;
+  late PetStatus? _status = widget.pet?.status;
+  bool _isSaving = false;
+
+  bool get _isEditing => widget.pet != null;
 
   @override
   void dispose() {
@@ -39,37 +48,57 @@ class _AddAnimalScreenState extends State<AddAnimalScreen> {
     super.dispose();
   }
 
-  int get _ageYears => switch (_age) {
-        '< 1 year' => 0,
-        '1–3 years' => 2,
-        '3–6 years' => 4,
-        _ => 7,
-      };
-
-  void _save() {
+  Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
-    final isDog = _type == 'Dog';
-    context.read<PetsProvider>().addPet(
-          Pet(
-            name: _nameController.text.trim(),
-            type: isDog ? PetType.dog : PetType.cat,
-            ageYears: _ageYears,
-            gender: _gender == 'Female' ? PetGender.female : PetGender.male,
-            health: 'Healthy',
-            location: 'Cairo',
-            description: _descriptionController.text.trim(),
-            imagePath: isDog ? AppAssets.puppy : AppAssets.strayCat,
-            status: PetStatus.values.firstWhere((s) => s.label == _status),
-          ),
-        );
-    AppFeedback.snack(context, '${_nameController.text.trim()} was added to the shelter list');
+    final pet = Pet(
+      id: widget.pet?.id ?? 0,
+      name: _nameController.text.trim(),
+      type: _type == 'Dog' ? PetType.dog : PetType.cat,
+      ageYears: FormOptions.ages.indexOf(_age!),
+      gender: _gender == 'Female' ? PetGender.female : PetGender.male,
+      health: _health!,
+      location: _city!,
+      description: _descriptionController.text.trim(),
+      imagePath: _photoPath!,
+      status: _status!,
+      isFeatured: widget.pet?.isFeatured ?? false,
+      size: _size!,
+      energy: _energy!,
+    );
+
+    setState(() => _isSaving = true);
+    final provider = context.read<PetsProvider>();
+    final saved = await AppFeedback.attempt(
+      context,
+      () => _isEditing ? provider.updatePet(pet) : provider.addPet(pet),
+    );
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+    if (!saved) return;
+    AppFeedback.snack(context, _isEditing ? '${pet.name} was updated' : '${pet.name} was added to the shelter list');
     Navigator.pop(context);
   }
+
+  /// A required "Select…" field.
+  Widget _select(String label, List<String> options, String? value, ValueChanged<String> onChanged) => SelectField(
+        label: label,
+        hint: 'Select',
+        options: options,
+        initialValue: value,
+        onChanged: onChanged,
+        validator: (v) => Validators.required(v, field: label),
+      );
+
+  /// Two fields next to each other.
+  Widget _pair(Widget left, Widget right) => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [Expanded(child: left), const SizedBox(width: AppSpacing.md), Expanded(child: right)],
+      );
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Add New Animal')),
+      appBar: AppBar(title: Text(_isEditing ? 'Edit Animal' : 'Add New Animal')),
       body: SafeArea(
         child: Form(
           key: _formKey,
@@ -79,7 +108,11 @@ class _AddAnimalScreenState extends State<AddAnimalScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                PhotoUploadBox(title: 'Upload Animal Photo'),
+                PhotoUploadBox(
+                  title: 'Upload Animal Photo',
+                  initialValue: _photoPath,
+                  onChanged: (path) => _photoPath = path,
+                ),
                 const SizedBox(height: AppSpacing.xl),
                 AppTextField(
                   label: 'Animal Name',
@@ -88,54 +121,40 @@ class _AddAnimalScreenState extends State<AddAnimalScreen> {
                   validator: (v) => Validators.required(v, field: 'Name'),
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: SelectField(
-                        label: 'Type',
-                        hint: 'Select type',
-                        options: const ['Dog', 'Cat'],
-                        onChanged: (v) => _type = v,
-                        validator: (v) => Validators.required(v, field: 'Type'),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: SelectField(
-                        label: 'Age',
-                        hint: 'Select age',
-                        options: const ['< 1 year', '1–3 years', '3–6 years', '6+ years'],
-                        onChanged: (v) => _age = v,
-                        validator: (v) => Validators.required(v, field: 'Age'),
-                      ),
-                    ),
-                  ],
+                _pair(
+                  _select('Type', FormOptions.petTypes, _type, (v) => _type = v),
+                  _select('Age', FormOptions.ages, _age, (v) => _age = v),
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: SelectField(
-                        label: 'Gender',
-                        hint: 'Select gender',
-                        options: FormOptions.genders,
-                        onChanged: (v) => _gender = v,
-                        validator: (v) => Validators.required(v, field: 'Gender'),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: SelectField(
-                        label: 'Status',
-                        hint: 'Select status',
-                        options: [for (final status in PetStatus.values) status.label],
-                        onChanged: (v) => _status = v,
-                        validator: (v) => Validators.required(v, field: 'Status'),
-                      ),
-                    ),
-                  ],
+                _pair(
+                  _select('Gender', FormOptions.genders, _gender, (v) => _gender = v),
+                  _select(
+                    'Status',
+                    [for (final status in PetStatus.values) status.label],
+                    _status?.label,
+                    (v) => _status = PetStatus.values.firstWhere((status) => status.label == v),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                _pair(
+                  _select('Health', FormOptions.health, _health, (v) => _health = v),
+                  _select('Location', FormOptions.cities, _city, (v) => _city = v),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                // Shelter AI uses these two to match the pet with a home.
+                _pair(
+                  _select(
+                    'Size',
+                    [for (final size in PetSize.values) size.label],
+                    _size?.label,
+                    (v) => _size = PetSize.values.firstWhere((size) => size.label == v),
+                  ),
+                  _select(
+                    'Energy',
+                    [for (final energy in PetEnergy.values) energy.label],
+                    _energy?.label,
+                    (v) => _energy = PetEnergy.values.firstWhere((energy) => energy.label == v),
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 AppTextField(
@@ -146,7 +165,7 @@ class _AddAnimalScreenState extends State<AddAnimalScreen> {
                   validator: (v) => Validators.required(v, field: 'Description'),
                 ),
                 const SizedBox(height: AppSpacing.xl),
-                PrimaryButton(label: 'Save Animal', onPressed: _save),
+                PrimaryButton(label: 'Save Animal', isLoading: _isSaving, onPressed: _save),
               ],
             ),
           ),
