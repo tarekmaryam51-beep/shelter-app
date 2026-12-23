@@ -2,73 +2,99 @@
 
 **Every Paw Deserves a Home.**
 
-Shelter is a mobile app that helps people adopt animals, report strays and volunteer at a local shelter, and follow every request in one place.
-This repository is **Phase 2** of the *Professional Training in Mobile Apps* project: the full Flutter UI of the Phase 1 design, running on **mock data only** (no APIs, no Firebase, no database).
+Shelter is a mobile app that helps people adopt animals, report strays and volunteer at a local shelter, and follow every request in one place. The shelter staff manage the animals and answer the requests from their own dashboard.
+
+This is the final project of the course *Professional Training in Mobile Apps* (Group 6). All data is saved in a **SQLite database on the phone**, so it is still there after the app is closed.
 
 ## Features
 
-- Splash, Login and Sign Up with form validation
-- Home with quick actions (Adopt, Report a Stray, Volunteer) and featured pets
-- **Shelter AI**: a chat that asks five questions about your home and lifestyle, then suggests the best matching pets with a match score and reasons. It runs inside the app with simple rules (no API), and a real AI service can replace it later behind `ShelterRepository.recommendPets`
-- Explore: search, filter by type / age / location, pet grid, favourites
-- Animal Details with a Hero image transition and **Apply for Adoption**
-- Adoption Application, Report a Stray and Volunteer Form with validation
-- Confirmation screen, then **My Requests** (Adoption / Rescue / Volunteer tabs with status badges)
-- Profile, Edit Profile and Settings with **dark mode**
-- Admin (log in with any email containing `admin`): Shelter Dashboard, Manage Animals (availability), Add New Animal, Manage Requests and Manage Reports (change a status and the customer sees it in My Requests)
-- Loading, empty and error states; custom page transitions; custom app icon
+**Customers**
+- Sign up, log in and stay logged in after a restart
+- Browse pets, search by name, filter by type, age, location and saved pets
+- Animal details, and an adoption application that is saved with all of its answers
+- Report a stray animal with a photo from the camera or gallery
+- Apply for volunteer activities
+- My Requests: status of every request, all of its details, a "New update" mark, and cancelling while it is pending
+- Shelter AI: five questions about your home, then the best matching pets. It uses rules inside the app, not an online service
+- Edit profile, favourites and dark mode
+
+**Shelter staff**
+- Dashboard with numbers counted from the database
+- Add, edit and delete animals, and change their status
+- Read every adoption, volunteer and stray request and change its status
+- Approving an adoption marks the pet as adopted and rejects the other applications for it
 
 ## How to run
 
+You need [Flutter](https://docs.flutter.dev/get-started/install) 3.47 or newer and an Android emulator or phone.
+
 ```bash
+git clone https://github.com/tarekmaryam51-beep/shelter-app.git
+cd shelter-app
 flutter pub get
 flutter run
 ```
 
-Built and tested with Flutter 3.47 (Android and web). Test accounts: any valid email with a 6+ character password.
-Use `admin@shelter.com` to open the admin dashboard.
+The app is made for Android (and iOS). It does not run in a browser, because SQLite is not available there.
+
+- **Customer:** create an account from *Sign Up*.
+- **Staff:** a new installation contains one staff account, `admin@shelter.com`. Its password is in the project report. The repository contains only a salted hash of it.
 
 ```bash
-flutter analyze   # static checks
-flutter test      # widget + unit tests, including a small-screen overflow check
+flutter analyze              # static checks
+flutter test                 # unit and widget tests on a real SQLite database
+flutter build apk --release  # installable file
 ```
 
-## Project structure
+
+
+## Packages
+
+| Package | Used for |
+|---|---|
+| [provider](https://pub.dev/packages/provider) | State management |
+| [sqflite](https://pub.dev/packages/sqflite) | SQLite database |
+| [path](https://pub.dev/packages/path), [path_provider](https://pub.dev/packages/path_provider) | Where the database and photos are saved |
+| [image_picker](https://pub.dev/packages/image_picker) | Camera and gallery |
+| [crypto](https://pub.dev/packages/crypto) | Password hashing (PBKDF2 with SHA-256) |
+| [sqflite_common_ffi](https://pub.dev/packages/sqflite_common_ffi) | SQLite in the tests |
+
+## Architecture
+
+```
+Screens and widgets  →  Providers  →  ShelterRepository  →  SQLite
+      (UI)               (logic)       (interface + local version)   (data)
+```
 
 ```
 lib/
-├── main.dart                # Creates the repository and Providers, runs the app
-├── app.dart                 # MaterialApp: themes, routes
-├── core/
-│   ├── constants/           # Asset paths and shared strings
-│   ├── routes/              # Named routes + custom page transition
-│   ├── theme/               # Colours, spacing, light & dark ThemeData (Poppins)
-│   └── utils/               # Form validators
+├── main.dart              # Opens the database and starts the app
+├── app_providers.dart     # Creates every provider
+├── app.dart               # MaterialApp: themes and routes
+├── core/                  # Theme, routes, validators, password hashing, errors
 ├── data/
-│   ├── advisor/             # Matching rules used by Shelter AI
-│   ├── models/              # Pet, ShelterRequest, VolunteerOpportunity, AppUser…
-│   ├── mock/                # All dummy data (the only place data is written)
-│   └── repositories/        # ShelterRepository interface + MockShelterRepository
-├── providers/               # State (Provider): auth, pets, requests, theme, navigation, Shelter AI chat
-├── screens/                 # One folder per feature / screen
-└── widgets/                 # Reusable widgets (buttons, fields, cards, badges, states)
+│   ├── database/          # Tables and the first rows
+│   ├── models/            # Pet, ShelterRequest, AppUser…
+│   ├── repositories/      # ShelterRepository and LocalShelterRepository
+│   ├── services/          # PhotoService
+│   └── advisor/           # Rules of Shelter AI
+├── providers/             # Auth, pets, requests, settings, navigation, chat
+├── screens/               # One folder per feature
+└── widgets/               # Reusable widgets
 ```
 
-**Ready for a backend:** screens only talk to Providers, and Providers only talk to `ShelterRepository`.
-To connect a real API later, write an `ApiShelterRepository` that implements the same interface and pass it in `main.dart`; no screen changes.
+Database tables: `users`, `pets`, `favorites`, `opportunities`, `requests`, `settings`.
 
 ## Screenshots
 
-| | | |
-|:-:|:-:|:-:|
-| <img src="screenshots/01_splash.png" width="230" alt="Splash"><br>Splash | <img src="screenshots/02_login.png" width="230" alt="Login"><br>Login | <img src="screenshots/03_signup.png" width="230" alt="Sign Up"><br>Sign Up |
-| <img src="screenshots/04_home.png" width="230" alt="Home"><br>Home | <img src="screenshots/05_explore.png" width="230" alt="Explore"><br>Explore | <img src="screenshots/06_details.png" width="230" alt="Animal Details"><br>Animal Details |
-| <img src="screenshots/07_adoption.png" width="230" alt="Adoption Application"><br>Adoption Application | <img src="screenshots/08_report.png" width="230" alt="Report a Stray"><br>Report a Stray | <img src="screenshots/09_confirmation.png" width="230" alt="Confirmation"><br>Confirmation |
-| <img src="screenshots/10_requests.png" width="230" alt="My Requests"><br>My Requests | <img src="screenshots/11_volunteer.png" width="230" alt="Volunteer"><br>Volunteer | <img src="screenshots/11b_volunteer_form.png" width="230" alt="Volunteer Form"><br>Volunteer Form |
-| <img src="screenshots/12_profile.png" width="230" alt="Profile"><br>Profile | <img src="screenshots/13_edit_profile.png" width="230" alt="Edit Profile"><br>Edit Profile | <img src="screenshots/13b_settings_dark.png" width="230" alt="Settings (Dark Mode)"><br>Settings (Dark Mode) |
-| <img src="screenshots/15_home_dark.png" width="230" alt="Home (Dark Mode)"><br>Home (Dark Mode) | <img src="screenshots/18_admin.png" width="230" alt="Admin Dashboard"><br>Admin Dashboard | <img src="screenshots/19_add_animal.png" width="230" alt="Add New Animal"><br>Add New Animal |
-| <img src="screenshots/20_manage_animals.png" width="230" alt="Manage Animals"><br>Manage Animals | <img src="screenshots/21_manage_requests.png" width="230" alt="Manage Requests"><br>Manage Requests | <img src="screenshots/22_manage_reports.png" width="230" alt="Manage Reports"><br>Manage Reports |
-| <img src="screenshots/23_shelter_ai_chat.png" width="230" alt="Shelter AI (Chat)"><br>Shelter AI (Chat) | <img src="screenshots/24_shelter_ai_matches.png" width="230" alt="Shelter AI (Matches)"><br>Shelter AI (Matches) | <img src="screenshots/25_shelter_ai_dark.png" width="230" alt="Shelter AI (Dark Mode)"><br>Shelter AI (Dark Mode) |
+| | | | |
+|:-:|:-:|:-:|:-:|
+| <img src="screenshots/01_splash.png" width="190" alt="Splash"><br>Splash | <img src="screenshots/02_login.png" width="190" alt="Login"><br>Login | <img src="screenshots/03_signup.png" width="190" alt="Sign Up"><br>Sign Up | <img src="screenshots/04_home.png" width="190" alt="Home"><br>Home |
+| <img src="screenshots/05_explore.png" width="190" alt="Explore"><br>Explore | <img src="screenshots/06_details.png" width="190" alt="Animal Details"><br>Animal Details | <img src="screenshots/07_adoption.png" width="190" alt="Adoption Application"><br>Adoption Application | <img src="screenshots/08_confirmation.png" width="190" alt="Confirmation"><br>Confirmation |
+| <img src="screenshots/09_report_source.png" width="190" alt="Report: add a photo"><br>Report: add a photo | <img src="screenshots/10_report.png" width="190" alt="Report a Stray"><br>Report a Stray | <img src="screenshots/11_volunteer.png" width="190" alt="Volunteer"><br>Volunteer | <img src="screenshots/12_volunteer_form.png" width="190" alt="Volunteer Form"><br>Volunteer Form |
+| <img src="screenshots/13_requests.png" width="190" alt="My Requests"><br>My Requests | <img src="screenshots/14_request_details.png" width="190" alt="Request details"><br>Request details | <img src="screenshots/15_profile.png" width="190" alt="Profile"><br>Profile | <img src="screenshots/16_edit_profile.png" width="190" alt="Edit Profile"><br>Edit Profile |
+| <img src="screenshots/17_settings.png" width="190" alt="Settings"><br>Settings | <img src="screenshots/18_ai_result.png" width="190" alt="Shelter AI"><br>Shelter AI | <img src="screenshots/19_admin.png" width="190" alt="Admin Dashboard"><br>Admin Dashboard | <img src="screenshots/20_manage_animals.png" width="190" alt="Manage Animals"><br>Manage Animals |
+| <img src="screenshots/21_edit_animal.png" width="190" alt="Edit Animal"><br>Edit Animal | <img src="screenshots/22_manage_requests.png" width="190" alt="Manage Requests"><br>Manage Requests | <img src="screenshots/23_review.png" width="190" alt="Review a request"><br>Review a request | <img src="screenshots/24_manage_reports.png" width="190" alt="Manage Reports"><br>Manage Reports |
 
 ## Team
 
