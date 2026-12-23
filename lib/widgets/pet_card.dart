@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../core/theme/app_spacing.dart';
 import '../data/models/pet.dart';
 import '../providers/pets_provider.dart';
+import 'app_feedback.dart';
+import 'app_image.dart';
 
 /// Pet card used on Home and Explore: photo, name, age and a heart.
 /// The photo is a Hero, so it flies into the Animal Details screen.
@@ -37,7 +39,7 @@ class PetCard extends StatelessWidget {
                   tag: '$heroPrefix-${pet.id}',
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-                    child: Image.asset(pet.imagePath, fit: BoxFit.cover, width: double.infinity),
+                    child: AppImage(pet.imagePath, width: double.infinity),
                   ),
                 ),
               ),
@@ -56,7 +58,11 @@ class PetCard extends StatelessWidget {
                     visualDensity: VisualDensity.compact,
                     padding: EdgeInsets.zero,
                     tooltip: isFavorite ? 'Remove from favourites' : 'Add to favourites',
-                    onPressed: () => context.read<PetsProvider>().toggleFavorite(pet),
+                    // Saved in the database for this user.
+                    onPressed: () => AppFeedback.attempt(
+                      context,
+                      () => context.read<PetsProvider>().toggleFavorite(pet),
+                    ),
                     icon: AnimatedSwitcher(
                       duration: const Duration(milliseconds: 200),
                       transitionBuilder: (child, animation) => ScaleTransition(scale: animation, child: child),
