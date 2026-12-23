@@ -12,7 +12,7 @@ import '../../widgets/search_field.dart';
 import '../../widgets/state_views.dart';
 import '../pet_details/pet_details_screen.dart';
 
-/// Browse Animals: search, filter by type / age / location, and a pet grid.
+/// Browse Animals: search, filter by type / age / location / saved, and a pet grid.
 class ExploreScreen extends StatelessWidget {
   const ExploreScreen({super.key});
 
@@ -123,6 +123,12 @@ class _Filters extends StatelessWidget {
         selected: provider.location != null,
         onTap: () => _pickLocation(context),
       ),
+      PillChip(
+        label: 'Saved',
+        icon: provider.favoritesOnly ? Icons.favorite : Icons.favorite_border,
+        selected: provider.favoritesOnly,
+        onTap: () => provider.showFavoritesOnly(!provider.favoritesOnly),
+      ),
     ];
 
     return Column(
@@ -146,8 +152,10 @@ class _PetGrid extends StatelessWidget {
     if (pets.isEmpty) {
       return EmptyView(
         icon: Icons.search_off,
-        title: 'No pets found',
-        message: 'Try another name or clear the filters.',
+        title: provider.favoritesOnly ? 'No saved pets here' : 'No pets found',
+        message: provider.favoritesOnly
+            ? 'Tap the heart on a pet to save it, or clear the filters.'
+            : 'Try another name or clear the filters.',
         actionLabel: 'Clear filters',
         onAction: provider.clearFilters,
       );
@@ -157,27 +165,31 @@ class _PetGrid extends StatelessWidget {
       builder: (context, constraints) {
         // 2 columns on phones, more on tablets.
         final columns = (constraints.maxWidth / 180).floor().clamp(2, 5);
-        return GridView.builder(
-          padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: columns,
-            mainAxisSpacing: AppSpacing.md,
-            crossAxisSpacing: AppSpacing.md,
-            childAspectRatio: PetCard.aspectRatio,
+        return RefreshIndicator(
+          onRefresh: provider.loadPets,
+          child: GridView.builder(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: columns,
+              mainAxisSpacing: AppSpacing.md,
+              crossAxisSpacing: AppSpacing.md,
+              childAspectRatio: PetCard.aspectRatio,
+            ),
+            itemCount: pets.length,
+            itemBuilder: (context, index) {
+              final pet = pets[index];
+              return PetCard(
+                pet: pet,
+                heroPrefix: 'explore',
+                onTap: () => Navigator.pushNamed(
+                  context,
+                  AppRoutes.petDetails,
+                  arguments: PetDetailsArgs(pet: pet, heroTag: 'explore-${pet.id}'),
+                ),
+              );
+            },
           ),
-          itemCount: pets.length,
-          itemBuilder: (context, index) {
-            final pet = pets[index];
-            return PetCard(
-              pet: pet,
-              heroPrefix: 'explore',
-              onTap: () => Navigator.pushNamed(
-                context,
-                AppRoutes.petDetails,
-                arguments: PetDetailsArgs(pet: pet, heroTag: 'explore-${pet.id}'),
-              ),
-            );
-          },
         );
       },
     );
