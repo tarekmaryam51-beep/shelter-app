@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/theme/app_spacing.dart';
 import '../data/models/volunteer_opportunity.dart';
+import 'app_image.dart';
 
 /// Volunteer opportunity row. Highlights when selected.
 class OpportunityCard extends StatelessWidget {
@@ -10,11 +11,15 @@ class OpportunityCard extends StatelessWidget {
     required this.opportunity,
     required this.selected,
     required this.onTap,
+    this.applied = false,
   });
 
   final VolunteerOpportunity opportunity;
   final bool selected;
   final VoidCallback onTap;
+
+  /// True if the user already applied for this activity.
+  final bool applied;
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +48,7 @@ class OpportunityCard extends StatelessWidget {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-              child: Image.asset(opportunity.imagePath, width: 84, height: 64, fit: BoxFit.cover),
+              child: AppImage(opportunity.imagePath, width: 84, height: 64),
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
@@ -55,6 +60,7 @@ class OpportunityCard extends StatelessWidget {
                     style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600, color: colors.secondary),
                   ),
                   Text('${opportunity.date}\n${opportunity.place}', style: theme.textTheme.bodySmall),
+                  if (applied) Text('Applied', style: theme.textTheme.labelMedium?.copyWith(color: colors.primary)),
                 ],
               ),
             ),

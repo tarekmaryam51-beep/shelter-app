@@ -3,8 +3,10 @@ import 'package:provider/provider.dart';
 
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../data/models/shelter_request.dart';
 import '../../data/models/volunteer_opportunity.dart';
 import '../../data/repositories/shelter_repository.dart';
+import '../../providers/requests_provider.dart';
 import '../../widgets/app_feedback.dart';
 import '../../widgets/opportunity_card.dart';
 import '../../widgets/primary_button.dart';
@@ -27,10 +29,20 @@ class _VolunteerScreenState extends State<VolunteerScreen> {
     _future = context.read<ShelterRepository>().getOpportunities();
   }
 
+  /// The activities this user already applied for (and was not rejected).
+  bool _isApplied(VolunteerOpportunity item) => context
+      .read<RequestsProvider>()
+      .byType(RequestType.volunteer)
+      .any((r) => r.opportunityId == item.id && r.status != RequestStatus.rejected);
+
   void _join() {
     final selected = _selected;
     if (selected == null) {
       AppFeedback.snack(context, 'Please choose an opportunity first.');
+      return;
+    }
+    if (_isApplied(selected)) {
+      AppFeedback.snack(context, 'You already applied for this activity.');
       return;
     }
     Navigator.pushNamed(context, AppRoutes.volunteerForm, arguments: selected);
@@ -40,6 +52,7 @@ class _VolunteerScreenState extends State<VolunteerScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    context.watch<RequestsProvider>(); // rebuild when an application is sent
 
     return Scaffold(
       appBar: AppBar(),
@@ -102,7 +115,11 @@ class _VolunteerScreenState extends State<VolunteerScreen> {
                         return OpportunityCard(
                           opportunity: item,
                           selected: _selected?.id == item.id,
-                          onTap: () => setState(() => _selected = item),
+                          applied: _isApplied(item),
+                          onTap: () {
+                            ScaffoldMessenger.of(context).hideCurrentSnackBar(); // it covers "Join Us"
+                            setState(() => _selected = item);
+                          },
                         );
                       },
                     );
