@@ -1,4 +1,4 @@
-/// Form validators shared by every form (UI validation only, no backend).
+/// Form validators shared by every form (checked before anything is saved).
 abstract final class Validators {
   static String? required(String? value, {String field = 'This field'}) {
     if (value == null || value.trim().isEmpty) return '$field is required';
