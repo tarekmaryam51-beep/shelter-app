@@ -70,6 +70,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     const PawLogo(size: 56),
                     const SizedBox(height: AppSpacing.sm),
                     Text('Create Account', style: theme.textTheme.headlineMedium),
+                    Text('Join us and help a pet find a home', style: theme.textTheme.bodyLarge),
                     const SizedBox(height: AppSpacing.xl),
                     AppTextField(
                       hint: 'Full Name',
