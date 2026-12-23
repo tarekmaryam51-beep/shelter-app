@@ -6,11 +6,12 @@ import '../../core/theme/app_spacing.dart';
 import '../../data/models/dashboard_stats.dart';
 import '../../data/repositories/shelter_repository.dart';
 import '../../providers/auth_provider.dart';
+import '../../widgets/app_feedback.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/stat_card.dart';
 import '../../widgets/state_views.dart';
 
-/// Shelter staff dashboard (opened by logging in with an "admin" email).
+/// Shelter staff dashboard (opened by logging in with the staff account).
 class AdminDashboardScreen extends StatefulWidget {
   const AdminDashboardScreen({super.key});
 
@@ -19,7 +20,22 @@ class AdminDashboardScreen extends StatefulWidget {
 }
 
 class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
-  late final Future<DashboardStats> _stats = context.read<ShelterRepository>().getDashboardStats();
+  late Future<DashboardStats> _stats = context.read<ShelterRepository>().getDashboardStats();
+
+  void _reload() => setState(() {
+        _stats = context.read<ShelterRepository>().getDashboardStats();
+      });
+
+  /// Opens a management screen, and counts again when the staff come back.
+  Future<void> _open(String route) async {
+    await Navigator.pushNamed(context, route);
+    if (mounted) _reload();
+  }
+
+  Future<void> _logout() async {
+    final loggedOut = await AppFeedback.attempt(context, context.read<AuthProvider>().logout);
+    if (loggedOut && mounted) Navigator.pushReplacementNamed(context, AppRoutes.login);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,10 +50,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           IconButton(
             tooltip: 'Log out',
             icon: const Icon(Icons.logout),
-            onPressed: () {
-              context.read<AuthProvider>().logout();
-              Navigator.pushReplacementNamed(context, AppRoutes.login);
-            },
+            onPressed: _logout,
           ),
         ],
       ),
@@ -45,6 +58,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         child: FutureBuilder<DashboardStats>(
           future: _stats,
           builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return ErrorView(message: 'Could not load the dashboard.', onRetry: _reload);
+            }
             if (!snapshot.hasData) return const LoadingView();
             final stats = snapshot.data!;
             return ListView(
@@ -70,19 +86,19 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 PrimaryButton(
                   label: 'Manage Animals',
                   backgroundColor: green,
-                  onPressed: () => Navigator.pushNamed(context, AppRoutes.manageAnimals),
+                  onPressed: () => _open(AppRoutes.manageAnimals),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 PrimaryButton(
                   label: 'Manage Requests',
                   backgroundColor: green,
-                  onPressed: () => Navigator.pushNamed(context, AppRoutes.manageRequests),
+                  onPressed: () => _open(AppRoutes.manageRequests),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 PrimaryButton(
                   label: 'Manage Reports',
                   backgroundColor: green,
-                  onPressed: () => Navigator.pushNamed(context, AppRoutes.manageReports),
+                  onPressed: () => _open(AppRoutes.manageReports),
                 ),
               ],
             );
