@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/constants/app_assets.dart';
 import '../core/theme/app_spacing.dart';
 
 /// "Upload Photo – Tap to add" box. In Phase 2 tapping it picks a sample
@@ -8,7 +9,9 @@ class PhotoUploadBox extends FormField<String> {
   PhotoUploadBox({
     super.key,
     required String title,
-    required String sampleImage,
+    String sampleImage = AppAssets.puppy,
+    super.initialValue,
+    ValueChanged<String?>? onChanged,
   }) : super(
           autovalidateMode: AutovalidateMode.onUserInteractionIfError,
           validator: (value) => value == null ? 'Please add a photo' : null,
@@ -21,7 +24,10 @@ class PhotoUploadBox extends FormField<String> {
               children: [
                 InkWell(
                   borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-                  onTap: () => state.didChange(hasPhoto ? null : sampleImage),
+                  onTap: () {
+                    state.didChange(hasPhoto ? null : sampleImage);
+                    onChanged?.call(state.value);
+                  },
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 250),
                     height: 150,

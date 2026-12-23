@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../data/models/pet.dart';
 import '../../providers/pets_provider.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/state_views.dart';
@@ -68,7 +69,9 @@ class ManageAnimalsScreen extends StatelessWidget {
                                     ),
                                     Switch(
                                       value: pet.isAvailable,
-                                      onChanged: (value) => provider.setAvailable(pet.id, value),
+                                      onChanged: (value) => provider.updatePet(
+                                        pet.copyWith(status: value ? PetStatus.available : PetStatus.adopted),
+                                      ),
                                     ),
                                   ],
                                 ),

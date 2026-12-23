@@ -7,6 +7,7 @@ import '../../data/models/pet_match.dart';
 import '../../data/repositories/shelter_repository.dart';
 import '../../providers/advisor_provider.dart';
 import '../../providers/pets_provider.dart';
+import '../../widgets/app_image.dart';
 import '../../widgets/chat_bubble.dart';
 import '../../widgets/pill_chip.dart';
 import '../pet_details/pet_details_screen.dart';
@@ -190,7 +191,7 @@ class _MatchCard extends StatelessWidget {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-                child: Image.asset(pet.imagePath, width: 64, height: 64, fit: BoxFit.cover),
+                child: AppImage(pet.imagePath, width: 64, height: 64),
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(

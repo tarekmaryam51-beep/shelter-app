@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/constants/app_assets.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/utils/validators.dart';
-import '../../data/mock/mock_data.dart';
+import '../../core/constants/form_options.dart';
 import '../../data/models/pet.dart';
 import '../../providers/pets_provider.dart';
 import '../../widgets/app_feedback.dart';
@@ -14,7 +14,10 @@ import '../../widgets/primary_button.dart';
 import '../../widgets/select_field.dart';
 
 class AddAnimalScreen extends StatefulWidget {
-  const AddAnimalScreen({super.key});
+  const AddAnimalScreen({super.key, this.pet});
+
+  /// The animal to edit, or null to add a new one.
+  final Pet? pet;
 
   @override
   State<AddAnimalScreen> createState() => _AddAnimalScreenState();
@@ -48,7 +51,6 @@ class _AddAnimalScreenState extends State<AddAnimalScreen> {
     final isDog = _type == 'Dog';
     context.read<PetsProvider>().addPet(
           Pet(
-            id: DateTime.now().microsecondsSinceEpoch.toString(),
             name: _nameController.text.trim(),
             type: isDog ? PetType.dog : PetType.cat,
             ageYears: _ageYears,
@@ -57,7 +59,7 @@ class _AddAnimalScreenState extends State<AddAnimalScreen> {
             location: 'Cairo',
             description: _descriptionController.text.trim(),
             imagePath: isDog ? AppAssets.puppy : AppAssets.strayCat,
-            isAvailable: _status == 'Available',
+            status: PetStatus.values.firstWhere((s) => s.label == _status),
           ),
         );
     AppFeedback.snack(context, '${_nameController.text.trim()} was added to the shelter list');
@@ -77,7 +79,7 @@ class _AddAnimalScreenState extends State<AddAnimalScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                PhotoUploadBox(title: 'Upload Animal Photo', sampleImage: AppAssets.puppy),
+                PhotoUploadBox(title: 'Upload Animal Photo'),
                 const SizedBox(height: AppSpacing.xl),
                 AppTextField(
                   label: 'Animal Name',
@@ -103,7 +105,7 @@ class _AddAnimalScreenState extends State<AddAnimalScreen> {
                       child: SelectField(
                         label: 'Age',
                         hint: 'Select age',
-                        options: MockData.ages,
+                        options: const ['< 1 year', '1–3 years', '3–6 years', '6+ years'],
                         onChanged: (v) => _age = v,
                         validator: (v) => Validators.required(v, field: 'Age'),
                       ),
@@ -118,7 +120,7 @@ class _AddAnimalScreenState extends State<AddAnimalScreen> {
                       child: SelectField(
                         label: 'Gender',
                         hint: 'Select gender',
-                        options: MockData.genders,
+                        options: FormOptions.genders,
                         onChanged: (v) => _gender = v,
                         validator: (v) => Validators.required(v, field: 'Gender'),
                       ),
@@ -128,7 +130,7 @@ class _AddAnimalScreenState extends State<AddAnimalScreen> {
                       child: SelectField(
                         label: 'Status',
                         hint: 'Select status',
-                        options: MockData.statuses,
+                        options: [for (final status in PetStatus.values) status.label],
                         onChanged: (v) => _status = v,
                         validator: (v) => Validators.required(v, field: 'Status'),
                       ),
