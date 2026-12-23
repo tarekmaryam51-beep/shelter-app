@@ -38,13 +38,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     super.dispose();
   }
 
-  void _save() {
+  Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
-    context.read<AuthProvider>().updateProfile(
-          name: _name.text.trim(),
-          email: _email.text.trim(),
-          phone: _phone.text.trim(),
-        );
+    final auth = context.read<AuthProvider>();
+    final saved = await AppFeedback.attempt(
+      context,
+      () => auth.updateProfile(name: _name.text.trim(), email: _email.text.trim(), phone: _phone.text.trim()),
+    );
+    if (!saved || !mounted) return;
     AppFeedback.snack(context, 'Profile updated');
     Navigator.pop(context);
   }
@@ -85,7 +86,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   validator: Validators.phone,
                 ),
                 const SizedBox(height: AppSpacing.xl),
-                PrimaryButton(label: 'Save Changes', onPressed: _save),
+                PrimaryButton(
+                  label: 'Save Changes',
+                  isLoading: context.watch<AuthProvider>().isLoading,
+                  onPressed: _save,
+                ),
               ],
             ),
           ),
