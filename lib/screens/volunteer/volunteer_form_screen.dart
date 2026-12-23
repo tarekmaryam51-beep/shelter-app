@@ -9,6 +9,7 @@ import '../../data/models/shelter_request.dart';
 import '../../data/models/volunteer_opportunity.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/requests_provider.dart';
+import '../../widgets/app_feedback.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/opportunity_card.dart';
 import '../../widgets/primary_button.dart';
@@ -29,6 +30,7 @@ class _VolunteerFormScreenState extends State<VolunteerFormScreen> {
   late final TextEditingController _nameController;
   late final TextEditingController _phoneController;
   final _reasonController = TextEditingController();
+  bool? _hasExperience;
   bool _isSubmitting = false;
 
   @override
@@ -50,20 +52,29 @@ class _VolunteerFormScreenState extends State<VolunteerFormScreen> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _isSubmitting = true);
-    await Future<void>.delayed(const Duration(milliseconds: 700)); // fake "sending"
-    if (!mounted) return;
     final title = widget.opportunity.title;
-    context.read<RequestsProvider>().addRequest(
-          type: RequestType.volunteer,
-          title: title,
-          imagePath: AppAssets.volunteerBadge,
-        );
+    final requests = context.read<RequestsProvider>();
+    final sent = await AppFeedback.attempt(
+      context,
+      () => requests.addRequest(
+        type: RequestType.volunteer,
+        title: title,
+        imagePath: AppAssets.volunteerBadge,
+        opportunityId: widget.opportunity.id,
+        contactName: _nameController.text.trim(),
+        contactPhone: _phoneController.text.trim(),
+        hasExperience: _hasExperience,
+        reason: _reasonController.text.trim(),
+      ),
+    );
+    if (!mounted) return;
+    setState(() => _isSubmitting = false);
+    if (!sent) return;
     Navigator.pushNamed(
       context,
       AppRoutes.confirmation,
       arguments: 'You applied for "$title". Follow your application in My Requests.',
     );
-    setState(() => _isSubmitting = false);
   }
 
   @override
@@ -101,7 +112,7 @@ class _VolunteerFormScreenState extends State<VolunteerFormScreen> {
                   validator: Validators.phone,
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                YesNoField(question: 'Have you volunteered before?'),
+                YesNoField(question: 'Have you volunteered before?', onChanged: (v) => _hasExperience = v),
                 const SizedBox(height: AppSpacing.md),
                 AppTextField(
                   label: 'Why do you want to volunteer?',
