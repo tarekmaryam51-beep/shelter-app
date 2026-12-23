@@ -4,7 +4,11 @@ import 'package:provider/provider.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../data/models/pet.dart';
+import '../../data/models/shelter_request.dart';
 import '../../providers/pets_provider.dart';
+import '../../providers/requests_provider.dart';
+import '../../widgets/app_feedback.dart';
+import '../../widgets/app_image.dart';
 import '../../widgets/pill_row.dart';
 import '../../widgets/primary_button.dart';
 
@@ -23,7 +27,12 @@ class PetDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pet = args.pet;
+    // The newest version from the database, in case the shelter changed it.
+    final pet = context.watch<PetsProvider>().petById(args.pet.id) ?? args.pet;
+    final alreadyApplied = context
+        .watch<RequestsProvider>()
+        .byType(RequestType.adoption)
+        .any((r) => r.petId == pet.id && r.status != RequestStatus.rejected);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final isFavorite = context.select<PetsProvider, bool>((p) => p.isFavorite(pet));
@@ -45,14 +54,17 @@ class PetDetailsScreen extends StatelessWidget {
               _CircleButton(
                 child: IconButton(
                   icon: Icon(isFavorite ? Icons.favorite : Icons.favorite_border, color: colors.error),
-                  onPressed: () => context.read<PetsProvider>().toggleFavorite(pet),
+                  onPressed: () => AppFeedback.attempt(
+                    context,
+                    () => context.read<PetsProvider>().toggleFavorite(pet),
+                  ),
                 ),
               ),
             ],
             flexibleSpace: FlexibleSpaceBar(
               background: Hero(
                 tag: args.heroTag,
-                child: Image.asset(pet.imagePath, fit: BoxFit.cover),
+                child: AppImage(pet.imagePath),
               ),
             ),
           ),
@@ -106,8 +118,15 @@ class PetDetailsScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.xl),
                 PrimaryButton(
-                  label: 'Apply for Adoption',
-                  onPressed: () => Navigator.pushNamed(context, AppRoutes.adoptionForm, arguments: pet),
+                  label: alreadyApplied
+                      ? 'Application Sent'
+                      : pet.isAvailable
+                          ? 'Apply for Adoption'
+                          : pet.status.label,
+                  // A null onPressed disables the button.
+                  onPressed: alreadyApplied || !pet.isAvailable
+                      ? null
+                      : () => Navigator.pushNamed(context, AppRoutes.adoptionForm, arguments: pet),
                 ),
                 const SizedBox(height: AppSpacing.lg),
               ],
