@@ -5,6 +5,8 @@ import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/navigation_provider.dart';
+import '../../providers/pets_provider.dart';
+import '../../widgets/app_feedback.dart';
 import '../../widgets/leaf_background.dart';
 import '../../widgets/profile_menu_tile.dart';
 
@@ -12,19 +14,15 @@ class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   Future<void> _logout(BuildContext context) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Log out?'),
-        content: const Text('You will need to log in again to send requests.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Log Out')),
-        ],
-      ),
+    final confirmed = await AppFeedback.confirm(
+      context,
+      title: 'Log out?',
+      message: 'You will need to log in again to send requests.',
+      yes: 'Log Out',
     );
-    if (confirmed != true || !context.mounted) return;
-    context.read<AuthProvider>().logout();
+    if (!confirmed || !context.mounted) return;
+    final loggedOut = await AppFeedback.attempt(context, context.read<AuthProvider>().logout);
+    if (!loggedOut || !context.mounted) return;
     context.read<NavigationProvider>().goTo(NavigationProvider.home);
     Navigator.pushNamedAndRemoveUntil(context, AppRoutes.login, (_) => false);
   }
@@ -75,6 +73,15 @@ class ProfileScreen extends StatelessWidget {
                       icon: Icons.assignment_outlined,
                       label: 'My Requests',
                       onTap: () => context.read<NavigationProvider>().goTo(NavigationProvider.requests),
+                    ),
+                    const Divider(height: 1),
+                    ProfileMenuTile(
+                      icon: Icons.favorite_border,
+                      label: 'My Favourites',
+                      onTap: () {
+                        context.read<PetsProvider>().showFavoritesOnly(true);
+                        context.read<NavigationProvider>().goTo(NavigationProvider.explore);
+                      },
                     ),
                     const Divider(height: 1),
                     ProfileMenuTile(

@@ -19,64 +19,73 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final nav = context.read<NavigationProvider>();
+    final pets = context.read<PetsProvider>();
+
+    void openExplore() {
+      pets.showFavoritesOnly(false);
+      nav.goTo(NavigationProvider.explore);
+    }
 
     return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        children: [
-          Text(
-            'Hello, Animal Lover!',
-            style: theme.textTheme.headlineMedium?.copyWith(color: theme.colorScheme.tertiary),
-          ),
-          Text(
-            'Find Your New Best Friend',
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: theme.colorScheme.secondary,
-              fontWeight: FontWeight.w600,
+      child: RefreshIndicator(
+        onRefresh: pets.loadPets,
+        child: ListView(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          children: [
+            Text(
+              'Hello, Animal Lover!',
+              style: theme.textTheme.headlineMedium?.copyWith(color: theme.colorScheme.tertiary),
             ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          // Tapping search opens the Explore tab where search works.
-          SearchField(readOnly: true, onTap: () => nav.goTo(NavigationProvider.explore), onChanged: (_) {}),
-          const SizedBox(height: AppSpacing.xl),
-          Row(
-            children: [
-              Expanded(
-                child: QuickActionCard(
-                  icon: Icons.pets,
-                  label: 'Adopt a Pet',
-                  onTap: () => nav.goTo(NavigationProvider.explore),
-                ),
+            Text(
+              'Find Your New Best Friend',
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: theme.colorScheme.secondary,
+                fontWeight: FontWeight.w600,
               ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: QuickActionCard(
-                  icon: Icons.campaign_outlined,
-                  label: 'Report a Stray',
-                  onTap: () => Navigator.pushNamed(context, AppRoutes.reportStray),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            // Tapping search opens the Explore tab where search works.
+            SearchField(readOnly: true, onTap: openExplore, onChanged: (_) {}),
+            const SizedBox(height: AppSpacing.xl),
+            Row(
+              children: [
+                Expanded(
+                  child: QuickActionCard(
+                    icon: Icons.pets,
+                    label: 'Adopt a Pet',
+                    onTap: openExplore,
+                  ),
                 ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: QuickActionCard(
-                  icon: Icons.favorite,
-                  label: 'Volunteer',
-                  onTap: () => Navigator.pushNamed(context, AppRoutes.volunteer),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: QuickActionCard(
+                    icon: Icons.campaign_outlined,
+                    label: 'Report a Stray',
+                    onTap: () => Navigator.pushNamed(context, AppRoutes.reportStray),
+                  ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          const _AskAiBanner(),
-          const SizedBox(height: AppSpacing.xl),
-          SectionTitle(
-            title: 'Pets Looking for a Home',
-            actionLabel: 'See all',
-            onAction: () => nav.goTo(NavigationProvider.explore),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          const _FeaturedPets(),
-        ],
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: QuickActionCard(
+                    icon: Icons.favorite,
+                    label: 'Volunteer',
+                    onTap: () => Navigator.pushNamed(context, AppRoutes.volunteer),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            const _AskAiBanner(),
+            const SizedBox(height: AppSpacing.xl),
+            SectionTitle(
+              title: 'Pets Looking for a Home',
+              actionLabel: 'See all',
+              onAction: openExplore,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            const _FeaturedPets(),
+          ],
+        ),
       ),
     );
   }
@@ -133,7 +142,10 @@ class _FeaturedPets extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<PetsProvider>();
-    final pets = provider.availablePets.where((pet) => pet.isFeatured).toList();
+    final available = provider.availablePets;
+    final featured = available.where((pet) => pet.isFeatured).toList();
+    // When all the featured pets are adopted, show the newest pets instead.
+    final pets = featured.isNotEmpty ? featured : available.reversed.take(4).toList();
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -145,26 +157,32 @@ class _FeaturedPets extends StatelessWidget {
               ? const LoadingView()
               : provider.error != null
                   ? ErrorView(message: provider.error!, onRetry: provider.loadPets)
-                  : ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: pets.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.md),
-                      itemBuilder: (context, index) {
-                        final pet = pets[index];
-                        return SizedBox(
-                          width: width,
-                          child: PetCard(
-                            pet: pet,
-                            heroPrefix: 'home',
-                            onTap: () => Navigator.pushNamed(
-                              context,
-                              AppRoutes.petDetails,
-                              arguments: PetDetailsArgs(pet: pet, heroTag: 'home-${pet.id}'),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
+                  : pets.isEmpty
+                      ? const EmptyView(
+                          icon: Icons.pets,
+                          title: 'Every pet found a home!',
+                          message: 'New pets will appear here soon.',
+                        )
+                      : ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: pets.length,
+                          separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.md),
+                          itemBuilder: (context, index) {
+                            final pet = pets[index];
+                            return SizedBox(
+                              width: width,
+                              child: PetCard(
+                                pet: pet,
+                                heroPrefix: 'home',
+                                onTap: () => Navigator.pushNamed(
+                                  context,
+                                  AppRoutes.petDetails,
+                                  arguments: PetDetailsArgs(pet: pet, heroTag: 'home-${pet.id}'),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
         );
       },
     );

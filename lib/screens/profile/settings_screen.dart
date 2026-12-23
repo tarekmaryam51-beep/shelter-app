@@ -3,18 +3,11 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/app_spacing.dart';
 import '../../providers/settings_provider.dart';
-import '../../widgets/app_feedback.dart';
 import '../../widgets/profile_menu_tile.dart';
 
-class SettingsScreen extends StatefulWidget {
+/// Dark mode and notifications. The choices are saved in the database.
+class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
-
-  @override
-  State<SettingsScreen> createState() => _SettingsScreenState();
-}
-
-class _SettingsScreenState extends State<SettingsScreen> {
-  bool _notifications = true;
 
   @override
   Widget build(BuildContext context) {
@@ -39,18 +32,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const Divider(height: 1),
                 ProfileMenuTile(
                   icon: Icons.notifications_outlined,
-                  label: 'Notifications',
-                  onTap: () => setState(() => _notifications = !_notifications),
-                  trailing: Switch(
-                    value: _notifications,
-                    onChanged: (v) => setState(() => _notifications = v),
-                  ),
-                ),
-                const Divider(height: 1),
-                ProfileMenuTile(
-                  icon: Icons.language,
-                  label: 'Language',
-                  onTap: () => AppFeedback.snack(context, 'Arabic will be added in a later phase.'),
+                  label: 'Request updates badge',
+                  onTap: () => settings.setNotifications(!settings.notificationsOn),
+                  trailing: Switch(value: settings.notificationsOn, onChanged: settings.setNotifications),
                 ),
                 const Divider(height: 1),
                 ProfileMenuTile(
@@ -59,7 +43,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   onTap: () => showAboutDialog(
                     context: context,
                     applicationName: 'Shelter',
-                    applicationVersion: '1.0.0 (Phase 2)',
+                    applicationVersion: '2.0.0',
                     applicationLegalese: 'Every Paw Deserves a Home.',
                   ),
                 ),
