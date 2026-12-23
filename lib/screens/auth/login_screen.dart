@@ -34,13 +34,30 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _login() async {
     if (!_formKey.currentState!.validate()) return;
-    final user = await context.read<AuthProvider>().login(
-          _emailController.text.trim(),
-          _passwordController.text,
-        );
-    if (!mounted) return;
+    final auth = context.read<AuthProvider>();
+    // Stays on this screen and shows the reason if the email or password is wrong.
+    final loggedIn = await AppFeedback.attempt(
+      context,
+      () => auth.login(_emailController.text.trim(), _passwordController.text),
+    );
+    if (!loggedIn || !mounted) return;
     context.read<NavigationProvider>().goTo(NavigationProvider.home);
-    Navigator.pushReplacementNamed(context, user.isAdmin ? AppRoutes.adminDashboard : AppRoutes.main);
+    Navigator.pushReplacementNamed(context, auth.user!.isAdmin ? AppRoutes.adminDashboard : AppRoutes.main);
+  }
+
+  /// Accounts are saved on this phone only, so there is no email to send.
+  void _showPasswordHelp() {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Forgot your password?'),
+        content: const Text(
+          'Your account is saved only on this phone, so we cannot email you a reset link. '
+          'You can sign up again with another email.',
+        ),
+        actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('OK'))],
+      ),
+    );
   }
 
   @override
@@ -82,7 +99,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     Align(
                       alignment: Alignment.centerRight,
                       child: TextButton(
-                        onPressed: () => AppFeedback.snack(context, 'A reset link would be sent to your email.'),
+                        onPressed: _showPasswordHelp,
                         child: const Text('Forgot password?'),
                       ),
                     ),
@@ -103,12 +120,6 @@ class _LoginScreenState extends State<LoginScreen> {
                     SecondaryButton(
                       label: 'Sign Up',
                       onPressed: () => Navigator.pushNamed(context, AppRoutes.signUp),
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    Text(
-                      'Tip: use an email with "admin" to open the shelter dashboard.',
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.bodySmall,
                     ),
                   ],
                 ),

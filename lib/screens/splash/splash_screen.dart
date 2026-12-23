@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/constants/app_assets.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../providers/auth_provider.dart';
 import '../../widgets/leaf_background.dart';
 import '../../widgets/paw_logo.dart';
 import '../../widgets/primary_button.dart';
@@ -19,11 +21,24 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1200),
-  )..forward();
+  );
+
+  /// Someone who did not log out goes straight to their home page.
+  late final _user = context.read<AuthProvider>().user;
 
   late final Animation<double> _fade = CurvedAnimation(parent: _controller, curve: Curves.easeOut);
   late final Animation<Offset> _slide = Tween(begin: const Offset(0, 0.15), end: Offset.zero)
       .animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack));
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.forward().whenComplete(() {
+      if (mounted && _user != null) _open(_user.isAdmin ? AppRoutes.adminDashboard : AppRoutes.main);
+    });
+  }
+
+  void _open(String route) => Navigator.pushReplacementNamed(context, route);
 
   @override
   void dispose() {
@@ -69,11 +84,14 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                           padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
                           child: Image.asset(AppAssets.splashPets, height: 260),
                         ),
-                        PrimaryButton(
-                          label: 'Get Started',
-                          icon: Icons.arrow_forward,
-                          onPressed: () => Navigator.pushReplacementNamed(context, AppRoutes.login),
-                        ),
+                        if (_user == null)
+                          PrimaryButton(
+                            label: 'Get Started',
+                            icon: Icons.arrow_forward,
+                            onPressed: () => _open(AppRoutes.login),
+                          )
+                        else
+                          const CircularProgressIndicator(),
                       ],
                     ),
                   ),

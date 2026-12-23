@@ -37,12 +37,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   Future<void> _signUp() async {
     if (!_formKey.currentState!.validate()) return;
-    await context.read<AuthProvider>().signUp(
-          _nameController.text.trim(),
-          _emailController.text.trim(),
-          _passwordController.text,
-        );
-    if (!mounted) return;
+    final auth = context.read<AuthProvider>();
+    // Fails with a clear message if the email already has an account.
+    final created = await AppFeedback.attempt(
+      context,
+      () => auth.signUp(_nameController.text.trim(), _emailController.text.trim(), _passwordController.text),
+    );
+    if (!created || !mounted) return;
     AppFeedback.snack(context, 'Account created. Welcome to Shelter!');
     context.read<NavigationProvider>().goTo(NavigationProvider.home);
     Navigator.pushNamedAndRemoveUntil(context, AppRoutes.main, (_) => false);
