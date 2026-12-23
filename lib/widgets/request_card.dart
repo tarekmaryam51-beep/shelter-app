@@ -2,14 +2,18 @@ import 'package:flutter/material.dart';
 
 import '../core/theme/app_spacing.dart';
 import '../data/models/shelter_request.dart';
+import 'app_image.dart';
 import 'status_badge.dart';
 
 /// One request on My Requests: image, title, date and status.
 class RequestCard extends StatelessWidget {
-  const RequestCard({super.key, required this.request, this.onTap});
+  const RequestCard({super.key, required this.request, this.onTap, this.showUpdate = false});
 
   final ShelterRequest request;
   final VoidCallback? onTap;
+
+  /// Marks a request that the shelter updated (only on My Requests).
+  final bool showUpdate;
 
   static const _months = [
     'January',
@@ -41,7 +45,7 @@ class RequestCard extends StatelessWidget {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-                child: Image.asset(request.imagePath, width: 76, height: 76, fit: BoxFit.cover),
+                child: AppImage(request.imagePath, width: 76, height: 76),
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
@@ -59,6 +63,11 @@ class RequestCard extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     Text(_date, style: theme.textTheme.bodySmall),
+                    if (showUpdate && request.hasUpdate)
+                      Text(
+                        'New update',
+                        style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.primary),
+                      ),
                   ],
                 ),
               ),
